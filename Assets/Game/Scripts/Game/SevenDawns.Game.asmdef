@@ -1,0 +1,11 @@
+{
+  "name": "SevenDawns.Game",
+  "rootNamespace": "SevenDawns",
+  "references": [
+    "SevenDawns.Core",
+    "Unity.TextMeshPro",
+    "UnityEngine.UI",
+    "Unity.InputSystem"
+  ],
+  "autoReferenced": true
+}

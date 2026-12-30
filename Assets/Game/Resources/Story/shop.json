@@ -1,0 +1,9 @@
+{
+  "items": [
+    { "id": "water", "title": "Water crate", "text": "Six sealed bottles.", "cost": 20, "limit": 1, "effects": ["water +4"] },
+    { "id": "food", "title": "Ration box", "text": "Tins. Mostly beans.", "cost": 20, "limit": 1, "effects": ["food +4"] },
+    { "id": "batteries", "title": "Battery pack", "text": "Still in the wrapper.", "cost": 15, "limit": 1, "effects": ["batteries +2"] },
+    { "id": "medicine", "title": "First-aid kit", "text": "One clean dose.", "cost": 30, "limit": 1, "effects": ["medicine +1"] },
+    { "id": "quiet", "title": "Door padding", "text": "Blankets against the noise.", "cost": 25, "limit": 1, "effects": ["noise -2"] }
+  ]
+}

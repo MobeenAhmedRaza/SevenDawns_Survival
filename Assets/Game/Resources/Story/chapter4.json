@@ -1,0 +1,510 @@
+{
+  "id": "chapter4",
+  "number": 4,
+  "title": "Three Seats",
+  "start": "c4_card",
+  "nextChapter": "chapter5",
+  "recap": [
+    { "conditions": ["flag lost_juno"], "text": "Juno did not survive the fever." },
+    { "conditions": ["flag scratched"], "text": "You are !!scratched!!." },
+    { "conditions": ["flag victor_loyal"], "text": "Victor gave you the roof key." },
+    { "conditions": ["flag victor_promised"], "text": "You promised Victor a seat." },
+    { "conditions": ["flag victor_left"], "text": "Victor is gone, and the key with him." },
+    { "conditions": ["flag has_flare"], "text": "You found a **flare**." }
+  ],
+  "nodes": [
+    {
+      "id": "c4_card",
+      "type": "card",
+      "text": "Days 5 and 6",
+      "effects": ["music MUS_DREAD", "ambience AMB_SHELTER"],
+      "next": "c4_morning"
+    },
+    {
+      "id": "c4_morning",
+      "type": "gate",
+      "branches": [
+        { "conditions": ["flag radio_fixed"], "next": "c4_radio" }
+      ],
+      "next": "c4_noradio"
+    },
+    {
+      "id": "c4_radio",
+      "type": "chat",
+      "background": "BG_SHELTER",
+      "speaker": "Radio",
+      "effects": ["flag knows_seats"],
+      "lines": [
+        { "speaker": "Sparrow", "text": "Two things, {name}." },
+        { "speaker": "Sparrow", "text": "Command burns this district at !!noon on day seven!!." },
+        { "speaker": "Sparrow", "text": "And we lost a helicopter. I have **three seats**." },
+        { "speaker": "You", "text": "Three." },
+        { "speaker": "Sparrow", "text": "I'm sorry. Three." }
+      ],
+      "next": "c4_day5"
+    },
+    {
+      "id": "c4_noradio",
+      "type": "beat",
+      "background": "BG_SHELTER",
+      "characters": ["CHR_ELIAS"],
+      "text": "The radio is dead. Whatever Sparrow knows, you will learn it on the **roof**.",
+      "next": "c4_day5"
+    },
+    {
+      "id": "c4_day5",
+      "type": "gate",
+      "effects": ["time 9"],
+      "branches": [
+        { "conditions": ["has juno"], "next": "c4_fever" }
+      ],
+      "next": "c4_vent"
+    },
+    {
+      "id": "c4_fever",
+      "type": "choice",
+      "background": "BG_SHELTER",
+      "text": "**Juno** is burning up. She asks if Mister Half has a fever too.",
+      "options": [
+        {
+          "id": "medicine",
+          "title": "Give medicine",
+          "subtitle": "It is what it is for.",
+          "conditions": ["medicine >= 1"],
+          "lockedReason": "You have no medicine.",
+          "effects": ["medicine -1", "hope +1"],
+          "next": "c4_fever_med"
+        },
+        {
+          "id": "cloths",
+          "title": "Cold cloths",
+          "subtitle": "Water you can't spare.",
+          "conditions": ["water >= 3"],
+          "lockedReason": "Not enough water.",
+          "tags": ["Juno weakens"],
+          "effects": ["water -3", "health juno -1"],
+          "next": "c4_fever_wait"
+        },
+        {
+          "id": "wait",
+          "title": "Wait it out",
+          "subtitle": "Children are tough.",
+          "tags": ["Juno weakens badly"],
+          "effects": ["health juno -2", "hope -1"],
+          "next": "c4_fever_wait"
+        }
+      ]
+    },
+    {
+      "id": "c4_fever_med",
+      "type": "beat",
+      "background": "BG_SHELTER",
+      "characters": ["CHR_JUNO"],
+      "text": "By noon she is asleep, cool, with the rabbit under her chin.",
+      "next": "c4_vent"
+    },
+    {
+      "id": "c4_fever_wait",
+      "type": "beat",
+      "background": "BG_SHELTER_DARK",
+      "characters": ["CHR_ELIAS"],
+      "text": "You sit beside her and wait. It is a very long morning.",
+      "branches": [
+        { "conditions": ["!has juno"], "next": "c4_juno_lost" }
+      ],
+      "next": "c4_vent"
+    },
+    {
+      "id": "c4_juno_lost",
+      "type": "beat",
+      "background": "BG_SHELTER_DARK",
+      "text": "By the afternoon the rabbit is alone on the blanket. Nobody can look at it.",
+      "fx": ["flicker"],
+      "next": "c4_vent"
+    },
+    {
+      "id": "c4_vent",
+      "type": "beat",
+      "background": "BG_SHELTER_DARK",
+      "characters": ["CHR_ELIAS", "CHR_DEAD"],
+      "text": "The vent cover !!buckles!!. Grey fingers come through the slats.",
+      "fx": ["shake"],
+      "sfx": "SFX_ALARM",
+      "effects": ["time 14", "music MUS_CHASE"],
+      "branches": [
+        { "conditions": ["has biscuit"], "next": "c4_whack_dog" }
+      ],
+      "next": "c4_whack"
+    },
+    {
+      "id": "c4_whack",
+      "type": "minigame",
+      "minigame": "whack",
+      "title": "Hold the vent",
+      "background": "BG_SHELTER_DARK",
+      "text": "Hit every **hand** before it gets in.",
+      "settings": [
+        "time $whack_time",
+        "hits $whack_hits",
+        "misses $whack_misses",
+        "up_ms $whack_up_ms",
+        "gap_ms $whack_gap_ms"
+      ],
+      "options": [
+        { "id": "success", "title": "The vent holds", "minScore": 1, "next": "c4_vent_ok" },
+        { "id": "fail", "title": "One gets through", "minScore": 0, "tags": ["Scratched"], "effects": ["flag scratched"], "next": "c4_vent_bad" }
+      ]
+    },
+    {
+      "id": "c4_whack_dog",
+      "type": "minigame",
+      "minigame": "whack",
+      "title": "Hold the vent",
+      "background": "BG_SHELTER_DARK",
+      "text": "**Biscuit** barks at each one. Hit every hand.",
+      "settings": [
+        "time $whack_time",
+        "hits $whack_hits",
+        "misses $whack_misses",
+        "up_ms $whack_up_ms_dog",
+        "gap_ms $whack_gap_ms"
+      ],
+      "options": [
+        { "id": "success", "title": "The vent holds", "minScore": 1, "next": "c4_vent_ok" },
+        { "id": "fail", "title": "One gets through", "minScore": 0, "tags": ["Scratched"], "effects": ["flag scratched"], "next": "c4_vent_bad" }
+      ]
+    },
+    {
+      "id": "c4_vent_ok",
+      "type": "beat",
+      "background": "BG_SHELTER_DARK",
+      "characters": ["CHR_ELIAS"],
+      "text": "You hammer the cover flat and wedge it with a shelf. Your hands will not stop **shaking**.",
+      "next": "c4_maya2"
+    },
+    {
+      "id": "c4_vent_bad",
+      "type": "beat",
+      "background": "BG_SHELTER_DARK",
+      "characters": ["CHR_ELIAS"],
+      "text": "Nails rake your forearm before you slam the cover shut. A thin !!red line!!.",
+      "fx": ["flash"],
+      "next": "c4_maya2"
+    },
+    {
+      "id": "c4_maya2",
+      "type": "choice",
+      "background": "BG_SHELTER_DARK",
+      "text": "Maya's **second** message. One battery.",
+      "effects": ["time 17", "music MUS_SHELTER"],
+      "options": [
+        {
+          "id": "play",
+          "title": "Play it",
+          "subtitle": "Hear her voice.",
+          "conditions": ["batteries >= 1"],
+          "lockedReason": "No battery left.",
+          "effects": ["batteries -1", "hope +2", "flag heard_maya_2"],
+          "next": "c4_maya2_play"
+        },
+        {
+          "id": "save",
+          "title": "Save the battery",
+          "subtitle": "You may need the light.",
+          "next": "c4_evening5"
+        }
+      ]
+    },
+    {
+      "id": "c4_maya2_play",
+      "type": "chat",
+      "background": "BG_SHELTER_DARK",
+      "speaker": "Voicemail",
+      "lines": [
+        { "speaker": "Maya", "text": "Dad, there's a camp. There are SO many tents." },
+        { "speaker": "Maya", "text": "I told the soldier you fix **lights**. He said they need that." },
+        { "speaker": "Maya", "text": "Come soon, okay?" }
+      ],
+      "next": "c4_evening5"
+    },
+    {
+      "id": "c4_evening5",
+      "type": "event",
+      "background": "BG_SHELTER",
+      "chance": 0.6,
+      "effects": ["time 20"],
+      "next": "c4_night5"
+    },
+    {
+      "id": "c4_night5",
+      "type": "beat",
+      "background": "BG_SHELTER_DARK",
+      "characters": ["CHR_ELIAS"],
+      "text": "The fifth night. The barricade creaks when they lean on it.",
+      "effects": ["time 23"],
+      "next": "c4_rations5"
+    },
+    {
+      "id": "c4_rations5",
+      "type": "rations",
+      "background": "BG_SHELTER_DARK",
+      "text": "Night 5 rations",
+      "next": "c4_day6"
+    },
+    {
+      "id": "c4_day6",
+      "type": "beat",
+      "background": "BG_SHELTER",
+      "characters": ["CHR_ELIAS"],
+      "text": "Day six. One more night.",
+      "effects": ["music MUS_DREAD"],
+      "branches": [
+        { "conditions": ["has victor", "trust < 0"], "next": "c4_victor_packing" },
+        { "conditions": ["has victor"], "next": "c4_victor_loyal" }
+      ],
+      "next": "c4_lastday"
+    },
+    {
+      "id": "c4_victor_packing",
+      "type": "choice",
+      "background": "BG_SHELTER",
+      "text": "**Victor** is packing your food into his sack. He does not stop when he sees you.",
+      "options": [
+        {
+          "id": "take",
+          "title": "Let him take it",
+          "subtitle": "It was his to begin with.",
+          "effects": ["leave victor", "food -6", "water -4", "flag victor_left"],
+          "next": "c4_victor_gone"
+        },
+        {
+          "id": "throw",
+          "title": "Throw him out",
+          "subtitle": "With nothing.",
+          "effects": ["leave victor", "hope -1", "noise +2", "flag victor_left"],
+          "next": "c4_victor_thrown"
+        },
+        {
+          "id": "promise",
+          "title": "Promise him a seat",
+          "subtitle": "You have three.",
+          "tags": ["Victor stays"],
+          "effects": ["flag victor_promised", "flag has_roof_key"],
+          "next": "c4_victor_stays"
+        }
+      ]
+    },
+    {
+      "id": "c4_victor_gone",
+      "type": "beat",
+      "background": "BG_DOOR",
+      "characters": ["CHR_VICTOR"],
+      "text": "He takes what he can carry, and the **roof key** with it.",
+      "next": "c4_lastday"
+    },
+    {
+      "id": "c4_victor_thrown",
+      "type": "beat",
+      "background": "BG_DOOR",
+      "characters": ["CHR_VICTOR"],
+      "text": "He goes, swearing, !!loud!! enough for the whole street.",
+      "fx": ["shake"],
+      "branches": [
+        { "conditions": ["!flag stash_hidden"], "next": "c4_victor_grab" }
+      ],
+      "next": "c4_lastday"
+    },
+    {
+      "id": "c4_victor_grab",
+      "type": "beat",
+      "background": "BG_SHELTER",
+      "text": "On his way out he sweeps an armful off the **open shelves**.",
+      "effects": ["food -4", "water -2"],
+      "next": "c4_lastday"
+    },
+    {
+      "id": "c4_victor_stays",
+      "type": "beat",
+      "background": "BG_SHELTER",
+      "characters": ["CHR_ELIAS", "CHR_VICTOR"],
+      "text": "He puts the sack down. \"A seat,\" he says. He hangs the **roof key** round his neck where you can see it.",
+      "next": "c4_lastday"
+    },
+    {
+      "id": "c4_victor_loyal",
+      "type": "beat",
+      "background": "BG_SHELTER",
+      "characters": ["CHR_ELIAS", "CHR_VICTOR"],
+      "text": "Victor presses the **roof key** into your hand, and a photograph. \"My wife. She'd have liked you lot.\"",
+      "effects": ["flag has_roof_key", "flag victor_loyal", "hope +1"],
+      "next": "c4_lastday"
+    },
+    {
+      "id": "c4_lastday",
+      "type": "choice",
+      "background": "BG_SHELTER",
+      "text": "One last day. **One** thing.",
+      "effects": ["time 11"],
+      "options": [
+        {
+          "id": "water",
+          "title": "Roof tank",
+          "subtitle": "Fill every jug you have.",
+          "tags": ["Up to +8 Water"],
+          "next": "c4_fill"
+        },
+        {
+          "id": "raid",
+          "title": "Hardware shop",
+          "subtitle": "Loud. There may be a flare.",
+          "tags": ["Flare"],
+          "effects": ["food +6", "flag has_flare", "noise +2"],
+          "next": "c4_raid"
+        },
+        {
+          "id": "rest",
+          "title": "Everyone rests",
+          "subtitle": "Sleep is medicine.",
+          "tags": ["Everyone recovers"],
+          "effects": ["health all +1"],
+          "next": "c4_rest"
+        }
+      ]
+    },
+    {
+      "id": "c4_fill",
+      "type": "minigame",
+      "minigame": "hold_fill",
+      "title": "Fill the jugs",
+      "background": "BG_ROOF",
+      "text": "Hold to pour. Let go in the **green**.",
+      "settings": ["time $fill_time", "jugs $fill_jugs", "spills $fill_spills", "speed $fill_speed", "band $fill_band"],
+      "options": [
+        { "id": "all", "title": "Every jug full", "minScore": 100, "effects": ["water +$fill_water"], "next": "c4_fill_done" },
+        { "id": "some", "title": "Half of them", "minScore": 50, "effects": ["water +4"], "next": "c4_fill_done" },
+        { "id": "little", "title": "A few mouthfuls", "minScore": 0, "effects": ["water +1"], "next": "c4_fill_done" }
+      ]
+    },
+    {
+      "id": "c4_fill_done",
+      "type": "beat",
+      "background": "BG_STAIRS",
+      "characters": ["CHR_ELIAS"],
+      "text": "Eight floors down with a jug in each hand. You do not spill a drop that **matters**.",
+      "next": "c4_evening6"
+    },
+    {
+      "id": "c4_raid",
+      "type": "beat",
+      "background": "BG_STREET",
+      "characters": ["CHR_ELIAS"],
+      "text": "The hardware shop: tins, rope, and one **flare** in a red tube.",
+      "effects": ["roll"],
+      "branches": [
+        { "conditions": ["noise >= 6", "roll < 50", "!flag scratched"], "next": "c4_raid_scratch" }
+      ],
+      "next": "c4_evening6"
+    },
+    {
+      "id": "c4_raid_scratch",
+      "type": "beat",
+      "background": "BG_STREET",
+      "characters": ["CHR_ELIAS", "CHR_DEAD"],
+      "text": "Something in the stockroom was not dead enough. A thin !!red line!! on your arm.",
+      "fx": ["flash"],
+      "effects": ["flag scratched"],
+      "next": "c4_evening6"
+    },
+    {
+      "id": "c4_rest",
+      "type": "beat",
+      "background": "BG_SHELTER",
+      "characters": ["CHR_ELIAS"],
+      "text": "Nobody moves much. It is the best day in a week.",
+      "next": "c4_evening6"
+    },
+    {
+      "id": "c4_evening6",
+      "type": "event",
+      "background": "BG_SHELTER",
+      "chance": 0.5,
+      "effects": ["time 19"],
+      "next": "c4_dusk"
+    },
+    {
+      "id": "c4_dusk",
+      "type": "beat",
+      "background": "BG_SHELTER_DARK",
+      "characters": ["CHR_ELIAS"],
+      "text": "The light goes early. You check the barricade, then check it **again**.",
+      "effects": ["time 20"],
+      "branches": [
+        { "conditions": ["flag scratched"], "next": "c4_scratch" }
+      ],
+      "next": "c4_night6"
+    },
+    {
+      "id": "c4_scratch",
+      "type": "choice",
+      "background": "BG_SHELTER_DARK",
+      "text": "The thin **red line** on your arm is warm.",
+      "options": [
+        {
+          "id": "cure",
+          "title": "Use medicine",
+          "subtitle": "While there is time.",
+          "conditions": ["medicine >= 1"],
+          "lockedReason": "You have no medicine.",
+          "tags": ["Cured"],
+          "effects": ["medicine -1", "unflag scratched"],
+          "next": "c4_cured"
+        },
+        {
+          "id": "save",
+          "title": "Save it",
+          "subtitle": "Someone else may need it.",
+          "next": "c4_night6"
+        }
+      ]
+    },
+    {
+      "id": "c4_cured",
+      "type": "beat",
+      "background": "BG_SHELTER_DARK",
+      "characters": ["CHR_ELIAS"],
+      "text": "The line fades by midnight. You were **lucky**.",
+      "next": "c4_night6"
+    },
+    {
+      "id": "c4_night6",
+      "type": "beat",
+      "background": "BG_SHELTER_DARK",
+      "characters": ["CHR_ELIAS"],
+      "text": "The last night.",
+      "effects": ["time 23"],
+      "next": "c4_rations6"
+    },
+    {
+      "id": "c4_rations6",
+      "type": "rations",
+      "background": "BG_SHELTER_DARK",
+      "text": "Night 6 rations",
+      "next": "c4_cliff"
+    },
+    {
+      "id": "c4_cliff",
+      "type": "beat",
+      "background": "BG_DOOR",
+      "text": "Midnight. The barricade starts to !!give!!.",
+      "fx": ["shake"],
+      "effects": ["music MUS_CHASE"],
+      "next": "c4_end"
+    },
+    {
+      "id": "c4_end",
+      "type": "chapterEnd",
+      "background": "BG_DOOR",
+      "text": "It will not hold until dawn."
+    }
+  ]
+}

@@ -1,0 +1,415 @@
+{
+  "id": "chapter5",
+  "number": 5,
+  "title": "The Seventh Dawn",
+  "start": "c5_card",
+  "nextChapter": "",
+  "nodes": [
+    {
+      "id": "c5_card",
+      "type": "card",
+      "text": "Day 7",
+      "effects": ["time 4", "music MUS_CHASE", "ambience AMB_SHELTER"],
+      "next": "c5_break"
+    },
+    {
+      "id": "c5_break",
+      "type": "beat",
+      "background": "BG_SHELTER_DARK",
+      "characters": ["CHR_ELIAS", "CHR_DEAD"],
+      "text": "The barricade !!splinters!!. There is only one way left: **up**.",
+      "fx": ["shake"],
+      "sfx": "SFX_ALARM",
+      "next": "c5_route"
+    },
+    {
+      "id": "c5_route",
+      "type": "choice",
+      "background": "BG_STAIRS",
+      "text": "Eight floors to the **roof**.",
+      "options": [
+        {
+          "id": "stairs",
+          "title": "Stairwell",
+          "subtitle": "Fast. The roof door is locked.",
+          "tags": ["Needs the key"],
+          "next": "c5_stairs"
+        },
+        {
+          "id": "escape",
+          "title": "Fire escape",
+          "subtitle": "Outside. A hard climb for the weak.",
+          "tags": ["Critical stay behind"],
+          "next": "c5_escape"
+        },
+        {
+          "id": "shaft",
+          "title": "Lift shaft",
+          "subtitle": "The electrician's way.",
+          "tags": ["Wants a battery"],
+          "next": "c5_shaft"
+        }
+      ]
+    },
+
+    {
+      "id": "c5_stairs",
+      "type": "beat",
+      "background": "BG_STAIRS",
+      "characters": ["CHR_ELIAS"],
+      "text": "You take the stairs two at a time.",
+      "branches": [
+        { "conditions": ["flag has_roof_key"], "next": "c5_stairs_key" }
+      ],
+      "next": "c5_stairs_nokey"
+    },
+    {
+      "id": "c5_stairs_key",
+      "type": "beat",
+      "background": "BG_STAIRS",
+      "characters": ["CHR_ELIAS"],
+      "text": "The **key** turns first time.",
+      "next": "c5_stairs_check"
+    },
+    {
+      "id": "c5_stairs_nokey",
+      "type": "beat",
+      "background": "BG_STAIRS",
+      "characters": ["CHR_ELIAS"],
+      "text": "The roof door is **locked**. You kick it until it gives. Everything below you hears it.",
+      "fx": ["shake"],
+      "effects": ["noise +2"],
+      "next": "c5_stairs_check"
+    },
+    {
+      "id": "c5_stairs_check",
+      "type": "gate",
+      "branches": [
+        { "conditions": ["has victor", "flag victor_loyal"], "next": "c5_roof" },
+        { "conditions": ["noise >= 6", "!flag scratched"], "next": "c5_stairs_scratch" }
+      ],
+      "next": "c5_roof"
+    },
+    {
+      "id": "c5_stairs_scratch",
+      "type": "beat",
+      "background": "BG_STAIRS",
+      "characters": ["CHR_ELIAS", "CHR_DEAD"],
+      "text": "On the sixth landing a hand comes through the banister. A thin !!red line!!.",
+      "fx": ["flash"],
+      "effects": ["flag scratched"],
+      "next": "c5_roof"
+    },
+
+    {
+      "id": "c5_escape",
+      "type": "beat",
+      "background": "BG_FIRE_ESCAPE",
+      "characters": ["CHR_ELIAS"],
+      "text": "Rust and wind, eight floors of it.",
+      "next": "c5_escape_juno"
+    },
+    {
+      "id": "c5_escape_juno",
+      "type": "gate",
+      "branches": [
+        { "conditions": ["has juno", "health juno <= 1"], "next": "c5_escape_juno_left" }
+      ],
+      "next": "c5_escape_nadia"
+    },
+    {
+      "id": "c5_escape_juno_left",
+      "type": "gate",
+      "effects": ["leave juno", "hope -1", "flag left_on_escape"],
+      "next": "c5_escape_nadia"
+    },
+    {
+      "id": "c5_escape_nadia",
+      "type": "gate",
+      "branches": [
+        { "conditions": ["has nadia", "health nadia <= 1"], "next": "c5_escape_nadia_left" }
+      ],
+      "next": "c5_escape_victor"
+    },
+    {
+      "id": "c5_escape_nadia_left",
+      "type": "gate",
+      "effects": ["leave nadia", "hope -1", "flag left_on_escape"],
+      "next": "c5_escape_victor"
+    },
+    {
+      "id": "c5_escape_victor",
+      "type": "gate",
+      "branches": [
+        { "conditions": ["has victor", "health victor <= 1"], "next": "c5_escape_victor_left" }
+      ],
+      "next": "c5_escape_done"
+    },
+    {
+      "id": "c5_escape_victor_left",
+      "type": "gate",
+      "effects": ["leave victor", "hope -1", "flag left_on_escape"],
+      "next": "c5_escape_done"
+    },
+    {
+      "id": "c5_escape_done",
+      "type": "gate",
+      "branches": [
+        { "conditions": ["flag left_on_escape"], "next": "c5_escape_left" }
+      ],
+      "next": "c5_roof"
+    },
+    {
+      "id": "c5_escape_left",
+      "type": "beat",
+      "background": "BG_FIRE_ESCAPE",
+      "text": "Not everyone can make the climb. You **leave them** on the fourth landing with the last of the water.",
+      "fx": ["flicker"],
+      "next": "c5_roof"
+    },
+
+    {
+      "id": "c5_shaft",
+      "type": "gate",
+      "branches": [
+        { "conditions": ["batteries >= 1"], "next": "c5_shaft_lit" }
+      ],
+      "next": "c5_shaft_dark"
+    },
+    {
+      "id": "c5_shaft_lit",
+      "type": "beat",
+      "background": "BG_LIFT_SHAFT",
+      "characters": ["CHR_ELIAS"],
+      "text": "Torch in your teeth, cable in your hands. You know every **bolt** of this shaft.",
+      "effects": ["batteries -1"],
+      "next": "c5_roof"
+    },
+    {
+      "id": "c5_shaft_dark",
+      "type": "beat",
+      "background": "BG_LIFT_SHAFT",
+      "characters": ["CHR_ELIAS"],
+      "text": "No light. You climb by **memory**.",
+      "effects": ["roll"],
+      "branches": [
+        { "conditions": ["roll < 50", "!flag scratched"], "next": "c5_shaft_scratch" }
+      ],
+      "next": "c5_roof"
+    },
+    {
+      "id": "c5_shaft_scratch",
+      "type": "beat",
+      "background": "BG_LIFT_SHAFT",
+      "characters": ["CHR_ELIAS", "CHR_DEAD"],
+      "text": "Halfway up, something in the dark climbs **with** you. A thin !!red line!!.",
+      "fx": ["flash"],
+      "effects": ["flag scratched"],
+      "next": "c5_roof"
+    },
+
+    {
+      "id": "c5_roof",
+      "type": "beat",
+      "background": "BG_ROOF",
+      "characters": ["CHR_ELIAS"],
+      "text": "The roof. Grey sky. Far off, a sound like a **heartbeat**: rotors.",
+      "effects": ["time 5", "music MUS_DREAD", "ambience AMB_ROOF"],
+      "branches": [
+        { "conditions": ["!flag knows_seats"], "next": "c5_seats_news" }
+      ],
+      "next": "c5_scratch_check"
+    },
+    {
+      "id": "c5_seats_news",
+      "type": "beat",
+      "background": "BG_ROOF",
+      "characters": ["CHR_ELIAS"],
+      "text": "A loudhailer, tiny with distance: \"Kestrel House. We have **three seats**. Three.\"",
+      "next": "c5_scratch_check"
+    },
+    {
+      "id": "c5_scratch_check",
+      "type": "gate",
+      "branches": [
+        { "conditions": ["flag scratched", "medicine >= 1"], "next": "c5_cure" }
+      ],
+      "next": "c5_signal"
+    },
+    {
+      "id": "c5_cure",
+      "type": "choice",
+      "background": "BG_ROOF",
+      "text": "The red line is **spreading**. There is one dose left in the bag.",
+      "options": [
+        {
+          "id": "cure",
+          "title": "Use it",
+          "subtitle": "You are going home.",
+          "tags": ["Cured"],
+          "effects": ["medicine -1", "unflag scratched"],
+          "next": "c5_signal"
+        },
+        {
+          "id": "keep",
+          "title": "Keep it for them",
+          "subtitle": "They will need it more.",
+          "next": "c5_signal"
+        }
+      ]
+    },
+    {
+      "id": "c5_signal",
+      "type": "gate",
+      "branches": [
+        { "conditions": ["flag generator_run"], "next": "c5_signal_lights" },
+        { "conditions": ["flag has_flare"], "next": "c5_signal_flare" },
+        { "conditions": ["batteries >= 1"], "next": "c5_signal_torch" }
+      ],
+      "next": "c5_no_signal"
+    },
+    {
+      "id": "c5_no_signal",
+      "type": "beat",
+      "background": "BG_ROOF",
+      "characters": ["CHR_ELIAS"],
+      "text": "No battery. No flare. No lights. You wave your arms at a sky that !!cannot see!! you.",
+      "next": "c5_ending"
+    },
+    {
+      "id": "c5_signal_lights",
+      "type": "beat",
+      "background": "BG_ROOF",
+      "characters": ["CHR_ELIAS"],
+      "text": "You throw the breaker. The old **floodlights** burn white along the roof edge.",
+      "fx": ["flash"],
+      "next": "c5_code_lights"
+    },
+    {
+      "id": "c5_signal_flare",
+      "type": "beat",
+      "background": "BG_ROOF",
+      "characters": ["CHR_ELIAS"],
+      "text": "You crack the **flare**. Red light, red smoke.",
+      "fx": ["flash"],
+      "next": "c5_code"
+    },
+    {
+      "id": "c5_signal_torch",
+      "type": "beat",
+      "background": "BG_ROOF",
+      "characters": ["CHR_ELIAS"],
+      "text": "Your last good **battery** goes into the torch.",
+      "effects": ["batteries -1"],
+      "next": "c5_code"
+    },
+    {
+      "id": "c5_code",
+      "type": "minigame",
+      "minigame": "light_code",
+      "title": "Flash the code",
+      "background": "BG_ROOF",
+      "text": "Watch Sparrow's code. Send it **back**.",
+      "settings": ["time $code_time", "length $code_length", "misses $code_misses"],
+      "options": [
+        { "id": "success", "title": "They see you", "minScore": 1, "effects": ["flag signalled"], "next": "c5_seen" },
+        { "id": "fail", "title": "They don't see it", "minScore": 0, "next": "c5_unseen" }
+      ]
+    },
+    {
+      "id": "c5_code_lights",
+      "type": "minigame",
+      "minigame": "light_code",
+      "title": "Flash the code",
+      "background": "BG_ROOF",
+      "text": "Watch Sparrow's code. Send it **back** with the floodlights.",
+      "settings": ["time $code_time", "length $code_length", "misses $code_misses_lights"],
+      "options": [
+        { "id": "success", "title": "They see you", "minScore": 1, "effects": ["flag signalled"], "next": "c5_seen" },
+        { "id": "fail", "title": "They don't see it", "minScore": 0, "next": "c5_unseen" }
+      ]
+    },
+    {
+      "id": "c5_unseen",
+      "type": "beat",
+      "background": "BG_ROOF",
+      "characters": ["CHR_ELIAS"],
+      "text": "The helicopter banks away. The code was !!wrong!!.",
+      "next": "c5_ending"
+    },
+    {
+      "id": "c5_seen",
+      "type": "beat",
+      "background": "BG_ROOF",
+      "characters": ["CHR_ELIAS"],
+      "text": "The helicopter turns. It has **seen** you.",
+      "fx": ["flash"],
+      "effects": ["time 6", "music MUS_SHELTER"],
+      "next": "c5_seats"
+    },
+    {
+      "id": "c5_seats",
+      "type": "gate",
+      "branches": [
+        { "conditions": ["flag scratched"], "next": "c5_ending" },
+        { "conditions": ["has juno", "has nadia", "has victor", "flag radio_fixed", "health nadia >= 2", "hope >= 6"], "next": "c5_bigbird" },
+        { "conditions": ["has juno", "has nadia", "has victor"], "next": "c5_choice" }
+      ],
+      "next": "c5_board"
+    },
+    {
+      "id": "c5_bigbird",
+      "type": "chat",
+      "background": "BG_ROOF",
+      "speaker": "Radio",
+      "lines": [
+        { "speaker": "Sparrow", "text": "Nadia. Those notes are **real**?" },
+        { "speaker": "You", "text": "Every page." },
+        { "speaker": "Sparrow", "text": "Then hold on. All of you. We're sending the **big bird**." }
+      ],
+      "next": "c5_ending"
+    },
+    {
+      "id": "c5_choice",
+      "type": "choice",
+      "background": "BG_ROOF",
+      "text": "Four people. **Three seats**.",
+      "options": [
+        {
+          "id": "victor",
+          "title": "Victor stays",
+          "subtitle": "He has had his years.",
+          "effects": ["leave victor", "flag left_someone"],
+          "next": "c5_ending"
+        },
+        {
+          "id": "nadia",
+          "title": "Nadia stays",
+          "subtitle": "She can look after herself.",
+          "effects": ["leave nadia", "flag left_someone"],
+          "next": "c5_ending"
+        },
+        {
+          "id": "you",
+          "title": "You stay",
+          "subtitle": "Somebody has to hold the light.",
+          "effects": ["flag stayed_behind"],
+          "next": "c5_ending"
+        }
+      ]
+    },
+    {
+      "id": "c5_board",
+      "type": "beat",
+      "background": "BG_ROOF",
+      "characters": ["CHR_ELIAS"],
+      "text": "Hands pull you in. The roof drops away beneath your boots.",
+      "next": "c5_ending"
+    },
+    {
+      "id": "c5_ending",
+      "type": "ending",
+      "background": "BG_ROOF"
+    }
+  ]
+}

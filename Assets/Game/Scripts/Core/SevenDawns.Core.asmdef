@@ -1,0 +1,6 @@
+{
+  "name": "SevenDawns.Core",
+  "rootNamespace": "SevenDawns",
+  "references": [],
+  "autoReferenced": true
+}

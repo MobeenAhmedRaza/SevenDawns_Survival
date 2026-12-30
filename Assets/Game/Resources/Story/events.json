@@ -1,0 +1,72 @@
+{
+  "events": [
+    {
+      "id": "leak",
+      "text": "One of the jugs has been **leaking** all day. The floor is wet.",
+      "weight": 3,
+      "conditions": ["water >= 4"],
+      "effects": ["water -2"]
+    },
+    {
+      "id": "spoiled",
+      "text": "Two tins have !!swollen!! lids. You don't risk it.",
+      "weight": 3,
+      "conditions": ["food >= 4"],
+      "effects": ["food -2"]
+    },
+    {
+      "id": "rats",
+      "text": "Something has chewed through a bag on the **open shelves**.",
+      "weight": 2,
+      "conditions": ["!flag stash_hidden", "food >= 2"],
+      "effects": ["food -1"]
+    },
+    {
+      "id": "torch",
+      "text": "Behind the fuse box you find a **torch**. It still works.",
+      "weight": 2,
+      "conditions": [],
+      "effects": ["batteries +1"]
+    },
+    {
+      "id": "rain",
+      "text": "Rain drips through the vent. You catch what you can.",
+      "weight": 2,
+      "conditions": [],
+      "effects": ["water +2"]
+    },
+    {
+      "id": "biscuit_find",
+      "text": "**Biscuit** drags a sealed pack of crackers out from under the stairs.",
+      "weight": 3,
+      "conditions": ["flag has_biscuit"],
+      "effects": ["food +2", "hope +1"]
+    },
+    {
+      "id": "nightmare",
+      "text": "You doze off and dream of the bus. You wake up !!shouting!!.",
+      "weight": 2,
+      "conditions": [],
+      "effects": ["hope -1", "noise +1"]
+    },
+    {
+      "id": "quiet",
+      "text": "For a whole hour there is **no sound** from the street.",
+      "weight": 2,
+      "conditions": ["noise >= 2"],
+      "effects": ["noise -1", "hope +1"]
+    }
+  ],
+  "failures": [
+    {
+      "id": "wasted",
+      "title": "Wasted Away",
+      "text": "You sit down to rest for a minute. You do not get up. The radio keeps calling your name."
+    },
+    {
+      "id": "overrun",
+      "title": "Overrun",
+      "text": "They heard you. The barricade lasts eleven seconds."
+    }
+  ]
+}

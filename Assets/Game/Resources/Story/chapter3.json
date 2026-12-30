@@ -1,0 +1,412 @@
+{
+  "id": "chapter3",
+  "number": 3,
+  "title": "Knocking",
+  "start": "c3_card",
+  "nextChapter": "chapter4",
+  "recap": [
+    { "conditions": ["has nadia"], "text": "You let **Nadia** in." },
+    { "conditions": ["flag turned_nadia_away"], "text": "You turned Nadia away." },
+    { "conditions": ["has victor"], "text": "You took **Victor** in." },
+    { "conditions": ["flag traded_key"], "text": "You bought the roof key with food." },
+    { "conditions": ["flag shut_victor_out"], "text": "You shut Victor out." },
+    { "conditions": ["flag radio_fixed"], "text": "You fixed the radio." },
+    { "conditions": ["flag generator_run"], "text": "You ran the generator. The roof lights work." }
+  ],
+  "nodes": [
+    {
+      "id": "c3_card",
+      "type": "card",
+      "text": "Days 3 and 4",
+      "effects": ["music MUS_DREAD", "ambience AMB_SHELTER"],
+      "next": "c3_knock"
+    },
+    {
+      "id": "c3_knock",
+      "type": "beat",
+      "background": "BG_DOOR",
+      "characters": ["CHR_ELIAS"],
+      "text": "The knocking does not stop. \"Please. I'm **not** bitten.\"",
+      "fx": ["shake"],
+      "next": "c3_peep"
+    },
+    {
+      "id": "c3_peep",
+      "type": "beat",
+      "background": "BG_STAIRS",
+      "view": "peephole",
+      "characters": ["CHR_NADIA"],
+      "text": "Through the viewer: a woman in a paramedic's jacket. Her sleeve is !!red!! to the elbow.",
+      "next": "c3_nadia"
+    },
+    {
+      "id": "c3_nadia",
+      "type": "chat",
+      "background": "BG_DOOR",
+      "speaker": "At the door",
+      "lines": [
+        { "speaker": "Nadia", "text": "It's **glass**. I swear it's glass." },
+        { "speaker": "You", "text": "Hold it up to the viewer." },
+        { "speaker": "Nadia", "text": "I have medicine. I can help you. Please." }
+      ],
+      "options": [
+        {
+          "id": "in",
+          "title": "Open the door",
+          "effects": ["flag has_nadia", "join nadia", "medicine +1", "water +2", "noise +1"],
+          "next": "c3_nadia_in"
+        },
+        {
+          "id": "boiler",
+          "title": "Boiler room, one night",
+          "effects": ["flag has_nadia", "flag nadia_locked", "join nadia", "medicine +1", "food -2"],
+          "next": "c3_nadia_boiler"
+        },
+        {
+          "id": "no",
+          "title": "Turn her away",
+          "effects": ["hope -2", "flag turned_nadia_away"],
+          "next": "c3_nadia_gone"
+        }
+      ]
+    },
+    {
+      "id": "c3_nadia_in",
+      "type": "beat",
+      "background": "BG_SHELTER",
+      "characters": ["CHR_ELIAS", "CHR_NADIA"],
+      "text": "Her name is **Nadia**. She cleans the cut herself. It is glass. Her notebook is full of **times**.",
+      "next": "c3_after_nadia"
+    },
+    {
+      "id": "c3_nadia_boiler",
+      "type": "beat",
+      "background": "BG_BOILER",
+      "characters": ["CHR_NADIA"],
+      "text": "You slide food under the boiler room door and turn the key. She says **thank you** anyway.",
+      "next": "c3_after_nadia"
+    },
+    {
+      "id": "c3_nadia_gone",
+      "type": "beat",
+      "background": "BG_DOOR",
+      "characters": ["CHR_ELIAS"],
+      "text": "\"I understand,\" she says. Her footsteps go up the stairs, slowly.",
+      "next": "c3_after_nadia"
+    },
+    {
+      "id": "c3_after_nadia",
+      "type": "beat",
+      "background": "BG_SHELTER",
+      "characters": ["CHR_ELIAS"],
+      "text": "By the time the door is barred again, the morning is **gone**.",
+      "effects": ["time 11", "music MUS_SHELTER"],
+      "branches": [
+        { "conditions": ["flag fed_juno", "!has juno"], "next": "c3_juno_knock" }
+      ],
+      "next": "c3_radio_dead"
+    },
+    {
+      "id": "c3_juno_knock",
+      "type": "choice",
+      "background": "BG_DOOR",
+      "text": "A small knock, low on the door. The **girl** from the pharmacy. The tins are empty.",
+      "options": [
+        {
+          "id": "take",
+          "title": "Let her in",
+          "subtitle": "One more mouth.",
+          "effects": ["flag has_juno", "join juno", "unflag fed_juno"],
+          "next": "c3_juno_in"
+        },
+        {
+          "id": "no",
+          "title": "Not this time",
+          "subtitle": "You fed her once.",
+          "effects": ["hope -2", "flag left_juno", "unflag fed_juno"],
+          "next": "c3_radio_dead"
+        }
+      ]
+    },
+    {
+      "id": "c3_juno_in",
+      "type": "beat",
+      "background": "BG_SHELTER",
+      "characters": ["CHR_ELIAS", "CHR_JUNO"],
+      "text": "Her name is **Juno**. She walks straight to the warmest corner, as if she picked it days ago.",
+      "next": "c3_radio_dead"
+    },
+    {
+      "id": "c3_radio_dead",
+      "type": "choice",
+      "background": "BG_SHELTER",
+      "text": "The radio is **dead**. No Sparrow. No countdown.",
+      "effects": ["time 13"],
+      "options": [
+        {
+          "id": "repair",
+          "title": "Repair it",
+          "subtitle": "You are an electrician.",
+          "conditions": ["batteries >= 1"],
+          "lockedReason": "No battery to test it with.",
+          "effects": ["batteries -1"],
+          "next": "c3_wires"
+        },
+        {
+          "id": "leave",
+          "title": "Leave it",
+          "subtitle": "Save the battery.",
+          "next": "c3_victor_knock"
+        }
+      ]
+    },
+    {
+      "id": "c3_wires",
+      "type": "minigame",
+      "minigame": "wires",
+      "title": "Fix the radio",
+      "background": "BG_SHELTER",
+      "text": "Join each wire to its **pair**.",
+      "settings": ["time $wires_time", "wires $wires_count", "misses $wires_misses"],
+      "options": [
+        { "id": "success", "title": "Static, then a voice", "minScore": 1, "effects": ["flag radio_fixed", "hope +1"], "next": "c3_radio_ok" },
+        { "id": "fail", "title": "It stays dead", "minScore": 0, "next": "c3_radio_bad" }
+      ]
+    },
+    {
+      "id": "c3_radio_ok",
+      "type": "chat",
+      "background": "BG_SHELTER",
+      "speaker": "Radio",
+      "lines": [
+        { "speaker": "Sparrow", "text": "...strel House, come in. Kestrel House." },
+        { "speaker": "You", "text": "Here. We're here." },
+        { "speaker": "Sparrow", "text": "Don't **do** that to me, {name}." }
+      ],
+      "next": "c3_victor_knock"
+    },
+    {
+      "id": "c3_radio_bad",
+      "type": "beat",
+      "background": "BG_SHELTER",
+      "characters": ["CHR_ELIAS"],
+      "text": "A pop, a smell of burning. The radio is **scrap** now.",
+      "fx": ["flash"],
+      "next": "c3_victor_knock"
+    },
+    {
+      "id": "c3_victor_knock",
+      "type": "beat",
+      "background": "BG_STAIRS",
+      "view": "peephole",
+      "characters": ["CHR_VICTOR"],
+      "text": "Through the viewer: an old man from **4B** with a sack over his shoulder. It clinks.",
+      "effects": ["time 16"],
+      "next": "c3_victor"
+    },
+    {
+      "id": "c3_victor",
+      "type": "chat",
+      "background": "BG_DOOR",
+      "speaker": "At the door",
+      "lines": [
+        { "speaker": "Victor", "text": "Victor. Flat 4B. Twenty years above your head." },
+        { "speaker": "Victor", "text": "I have tins. And I have the **roof key**. You want it." }
+      ],
+      "options": [
+        {
+          "id": "in",
+          "title": "Take him in",
+          "effects": ["flag has_victor", "join victor", "food +8", "water +4"],
+          "next": "c3_victor_in"
+        },
+        {
+          "id": "trade",
+          "title": "Food for the key",
+          "conditions": ["food >= 4"],
+          "lockedReason": "Not enough food to trade",
+          "effects": ["food -4", "flag has_roof_key", "flag traded_key"],
+          "next": "c3_victor_trade"
+        },
+        {
+          "id": "out",
+          "title": "Shut him out",
+          "effects": ["noise +2", "flag shut_victor_out"],
+          "next": "c3_victor_out"
+        }
+      ]
+    },
+    {
+      "id": "c3_victor_in",
+      "type": "beat",
+      "background": "BG_SHELTER",
+      "characters": ["CHR_ELIAS", "CHR_VICTOR"],
+      "text": "He sets the tins out in rows and counts them twice. \"**Mine**,\" he says. Then: \"Ours.\"",
+      "next": "c3_evening3"
+    },
+    {
+      "id": "c3_victor_trade",
+      "type": "beat",
+      "background": "BG_DOOR",
+      "characters": ["CHR_ELIAS"],
+      "text": "The key comes under the door. The food goes up the stairs. Neither of you says **thank you**.",
+      "next": "c3_evening3"
+    },
+    {
+      "id": "c3_victor_out",
+      "type": "beat",
+      "background": "BG_DOOR",
+      "characters": ["CHR_ELIAS"],
+      "text": "He !!shouts!! through the door for a full minute. Every dead thing on the street hears him.",
+      "fx": ["shake"],
+      "next": "c3_evening3"
+    },
+    {
+      "id": "c3_evening3",
+      "type": "event",
+      "background": "BG_SHELTER",
+      "chance": 0.6,
+      "effects": ["time 20"],
+      "next": "c3_night3"
+    },
+    {
+      "id": "c3_night3",
+      "type": "beat",
+      "background": "BG_SHELTER_DARK",
+      "characters": ["CHR_ELIAS"],
+      "text": "The third night. You count heads before you count tins.",
+      "effects": ["time 23"],
+      "next": "c3_rations3"
+    },
+    {
+      "id": "c3_rations3",
+      "type": "rations",
+      "background": "BG_SHELTER_DARK",
+      "text": "Night 3 rations",
+      "next": "c3_day4"
+    },
+    {
+      "id": "c3_day4",
+      "type": "beat",
+      "background": "BG_SHELTER",
+      "characters": ["CHR_ELIAS"],
+      "text": "Day four. **Halfway**.",
+      "effects": ["music MUS_SHELTER"],
+      "branches": [
+        { "conditions": ["flag nadia_locked", "has nadia"], "next": "c3_nadia_out" }
+      ],
+      "next": "c3_generator"
+    },
+    {
+      "id": "c3_nadia_out",
+      "type": "beat",
+      "background": "BG_BOILER",
+      "characters": ["CHR_ELIAS", "CHR_NADIA"],
+      "text": "You unlock the boiler room. Nadia is sitting up, awake, her arm clean. \"Told you,\" she says. \"**Glass**.\"",
+      "effects": ["unflag nadia_locked"],
+      "next": "c3_generator"
+    },
+    {
+      "id": "c3_generator",
+      "type": "choice",
+      "background": "BG_BOILER",
+      "text": "The generator still works. It is **very loud**.",
+      "effects": ["time 10"],
+      "options": [
+        {
+          "id": "run",
+          "title": "Run it",
+          "subtitle": "Charge everything. Light the roof.",
+          "tags": ["+3 Batteries", "+3 Noise"],
+          "next": "c3_pull"
+        },
+        {
+          "id": "dark",
+          "title": "Sit in the dark",
+          "subtitle": "Stay hidden.",
+          "effects": ["hope -1", "noise -1"],
+          "next": "c3_dark"
+        }
+      ]
+    },
+    {
+      "id": "c3_pull",
+      "type": "minigame",
+      "minigame": "rapid_tap",
+      "title": "Pull-start",
+      "background": "BG_BOILER",
+      "text": "Tap fast to **pull the cord**.",
+      "settings": ["time $pull_time", "gain $pull_gain", "drain $pull_drain"],
+      "options": [
+        { "id": "success", "title": "It catches", "minScore": 1, "effects": ["batteries +3", "noise +3", "flag generator_run"], "next": "c3_gen_ok" },
+        { "id": "fail", "title": "It coughs and dies", "minScore": 0, "effects": ["noise +1"], "next": "c3_gen_bad" }
+      ]
+    },
+    {
+      "id": "c3_gen_ok",
+      "type": "beat",
+      "background": "BG_BOILER",
+      "characters": ["CHR_ELIAS"],
+      "text": "The generator !!roars!!. Every battery you own drinks. Up on the roof, the old **floodlights** glow.",
+      "fx": ["flash", "shake"],
+      "next": "c3_evening4"
+    },
+    {
+      "id": "c3_gen_bad",
+      "type": "beat",
+      "background": "BG_BOILER",
+      "characters": ["CHR_ELIAS"],
+      "text": "The cord snaps back and skins your knuckles. The engine coughs and **dies**.",
+      "next": "c3_evening4"
+    },
+    {
+      "id": "c3_dark",
+      "type": "beat",
+      "background": "BG_SHELTER_DARK",
+      "characters": ["CHR_ELIAS"],
+      "text": "You sit in the dark and count breaths. Nobody speaks.",
+      "next": "c3_evening4"
+    },
+    {
+      "id": "c3_evening4",
+      "type": "event",
+      "background": "BG_SHELTER",
+      "chance": 0.7,
+      "effects": ["time 20"],
+      "next": "c3_night4"
+    },
+    {
+      "id": "c3_night4",
+      "type": "beat",
+      "background": "BG_SHELTER_DARK",
+      "characters": ["CHR_ELIAS"],
+      "text": "The fourth night. Everyone pretends to sleep.",
+      "effects": ["time 23"],
+      "next": "c3_rations4"
+    },
+    {
+      "id": "c3_rations4",
+      "type": "rations",
+      "background": "BG_SHELTER_DARK",
+      "text": "Night 4 rations",
+      "next": "c3_cliff"
+    },
+    {
+      "id": "c3_cliff",
+      "type": "beat",
+      "background": "BG_STREET",
+      "view": "peephole",
+      "characters": ["CHR_DEAD", "CHR_DEAD"],
+      "text": "Through the viewer: every dead face on the street turns, slowly, toward **Kestrel House**.",
+      "fx": ["flicker"],
+      "effects": ["music MUS_DREAD"],
+      "next": "c3_end"
+    },
+    {
+      "id": "c3_end",
+      "type": "chapterEnd",
+      "background": "BG_DOOR",
+      "text": "They know where you are."
+    }
+  ]
+}

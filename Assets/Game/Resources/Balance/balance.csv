@@ -1,0 +1,102 @@
+key,value,note
+# Starting state
+start_water,0,Water before the supply grab
+start_food,0,Food before the supply grab
+start_batteries,4,
+start_medicine,0,
+start_hope,6,
+start_noise,2,
+start_hour,9,Hour of day the story opens (24h clock)
+
+# Clock
+total_days,7,Rescue arrives on this day
+rescue_hour,6,Hour of day the helicopter arrives
+morning_hour,7,Hour the day starts after a night
+
+# Meters
+meter_max,10,Top of the Hope and Noise meters
+noise_stirring,4,Noise at which the outside status turns to Stirring
+noise_swarming,7,Noise at which the outside status turns to Swarming
+noise_overrun,10,Noise at which the shelter is overrun (game over)
+noise_decay,1,Noise lost each night
+low_supply,4,Water or food at or below this shows a warning
+low_hope,2,Hope at or below this shows a warning
+
+# Night rations (units of water and also of food)
+ration_full,2,
+ration_half,1,
+ration_dog,1,
+half_nights_to_lose,2,Half nights in a row that cost one health step
+dog_skip_hope,1,Hope lost on a night the dog is not fed
+companion_death_hope,3,Hope lost when a companion dies
+trust_full_night,1,Victor's trust gained on a full night
+trust_empty_night,1,Victor's trust lost on an empty night
+
+# Minigame rewards
+haul_great,18,Supply grab: water and food
+haul_good,14,
+haul_poor,10,
+
+# Minigame difficulty
+match3_time,45,Supply grab: seconds
+match3_quota,9,Supply grab: water and food to collect (each)
+ring_time,20,Breaker ring: seconds
+ring_hits,3,Breaker ring: hits needed
+ring_misses,2,Breaker ring: slips allowed
+ring_speed,170,Breaker ring: needle speed in degrees a second
+ring_speed_step,35,Breaker ring: speed added after each hit
+ring_arc,44,Breaker ring: width of the target in degrees
+drag_time,14,Barricade: seconds
+drag_items,5,Barricade: pieces of furniture
+
+# Chapter 2
+hotspot_time,20,Shelter search: seconds
+hotspot_searches,5,Shelter search: tries
+tank_water,4,Shelter search: water in the old tank
+lock_time,20,Pharmacy lock: seconds
+lock_hits,3,Pharmacy lock: pins to set
+lock_misses,2,Pharmacy lock: slips allowed
+lock_speed,190,Pharmacy lock: needle speed in degrees a second
+lock_speed_step,40,Pharmacy lock: speed added after each pin
+lock_arc,40,Pharmacy lock: width of the target in degrees
+
+# Chapter 3
+wires_time,15,Radio repair: seconds
+wires_count,4,Radio repair: wires to join
+wires_misses,2,Radio repair: sparks allowed
+pull_time,8,Generator pull-start: seconds
+pull_gain,7,Generator pull-start: percent a tap
+pull_drain,20,Generator pull-start: percent lost a second
+
+# Chapter 4
+whack_time,25,Vent attack: seconds
+whack_hits,8,Vent attack: hands to hit
+whack_misses,3,Vent attack: hands allowed through
+whack_up_ms,800,Vent attack: how long a hand stays (milliseconds)
+whack_up_ms_dog,1100,Vent attack: the same with Biscuit barking a warning
+whack_gap_ms,350,Vent attack: pause between hands (milliseconds)
+fill_time,25,Roof tank: seconds
+fill_jugs,4,Roof tank: jugs to fill
+fill_spills,2,Roof tank: spills allowed
+fill_speed,75,Roof tank: fill speed in percent a second
+fill_band,16,Roof tank: width of the stop band in percent
+fill_water,8,Roof tank: water for filling every jug
+
+# Chapter 5
+code_time,40,Light code: seconds
+code_length,4,Light code: flashes in the code
+code_misses,1,Light code: mistakes allowed with a torch or a flare
+code_misses_lights,3,Light code: mistakes allowed with the roof floodlights
+
+# Tokens, shop and chapter waits
+tokens_start,20,Tokens a new player starts with
+tokens_chapter,10,Tokens for finishing a chapter
+tokens_ending,25,Tokens for finding an ending for the first time
+tokens_ad,15,Tokens for watching a rewarded ad
+gate_free_chapters,2,Chapters up to this number never make the player wait
+gate_minutes,30,Minutes to wait for a later chapter
+gate_tokens,30,Tokens that skip the wait
+
+# Help for players who struggle with minigames
+assist_fails,3,Failed tries at one minigame before a skip is offered
+assist_time_percent,150,Minigame time with Easy minigames turned on (percent)

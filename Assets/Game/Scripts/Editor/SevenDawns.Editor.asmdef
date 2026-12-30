@@ -1,0 +1,11 @@
+{
+  "name": "SevenDawns.Editor",
+  "rootNamespace": "SevenDawns.EditorTools",
+  "references": [
+    "SevenDawns.Core"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "autoReferenced": false
+}

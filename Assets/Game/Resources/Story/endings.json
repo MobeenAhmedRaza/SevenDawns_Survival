@@ -1,0 +1,63 @@
+{
+  "endings": [
+    {
+      "id": "missed_dawn",
+      "title": "Missed the Dawn",
+      "tone": "bad ending",
+      "art": "END_07",
+      "text": "The blades pass over a **dark roof**. At noon the sky turns !!orange!!."
+    },
+    {
+      "id": "the_scratch",
+      "title": "The Scratch",
+      "tone": "tragic ending",
+      "art": "END_06",
+      "text": "You look at your arm. You **close the helicopter door** from the outside."
+    },
+    {
+      "id": "nobody_left_behind",
+      "title": "Nobody Left Behind",
+      "tone": "true ending",
+      "art": "END_01",
+      "text": "Sparrow: \"Those notes are real. They're sending the **big bird**.\"\nMaya: \"I saw your **lights**.\""
+    },
+    {
+      "id": "last_seat",
+      "title": "The Last Seat",
+      "tone": "heroic ending",
+      "art": "END_04",
+      "text": "You put Juno's hand in Nadia's. \"Tell Maya the **lights stayed on**.\""
+    },
+    {
+      "id": "price_of_a_seat",
+      "title": "The Price of a Seat",
+      "tone": "bittersweet ending",
+      "art": "END_03",
+      "text": "You count the seats again. There are still **three**. You do not look down."
+    },
+    {
+      "id": "home_to_maya",
+      "title": "Home to Maya",
+      "tone": "good ending",
+      "art": "END_02",
+      "text": "A girl runs across the tarmac. You drop to your **knees**."
+    },
+    {
+      "id": "empty_seats",
+      "title": "Empty Seats",
+      "tone": "hollow ending",
+      "art": "END_05",
+      "text": "Maya, that night: \"Did **anyone else** get out, Dad?\""
+    }
+  ],
+  "rules": [
+    { "ending": "missed_dawn", "conditions": ["!flag signalled"] },
+    { "ending": "missed_dawn", "conditions": ["hope <= 0"] },
+    { "ending": "the_scratch", "conditions": ["flag scratched"] },
+    { "ending": "last_seat", "conditions": ["flag stayed_behind"] },
+    { "ending": "price_of_a_seat", "conditions": ["flag left_someone"] },
+    { "ending": "nobody_left_behind", "conditions": ["has juno", "has nadia", "has victor", "flag radio_fixed", "health nadia >= 2", "hope >= 6"] },
+    { "ending": "home_to_maya", "conditions": ["people >= 2"] },
+    { "ending": "empty_seats", "conditions": [] }
+  ]
+}

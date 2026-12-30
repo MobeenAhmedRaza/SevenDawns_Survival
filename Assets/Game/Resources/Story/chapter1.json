@@ -1,0 +1,293 @@
+{
+  "id": "chapter1",
+  "number": 1,
+  "title": "Lights Out",
+  "start": "c1_card",
+  "nextChapter": "chapter2",
+  "recap": [
+    { "conditions": ["flag has_biscuit"], "text": "You opened the door for **Biscuit**." },
+    { "conditions": ["!flag has_biscuit"], "text": "You kept the back door shut." },
+    { "conditions": ["flag stash_hidden"], "text": "You hid the supplies in the boiler room." },
+    { "conditions": ["!flag stash_hidden"], "text": "You put the supplies on the shelves." }
+  ],
+  "nodes": [
+    {
+      "id": "c1_card",
+      "type": "card",
+      "text": "Day 1",
+      "effects": ["music MUS_DREAD", "ambience AMB_DEPOT"],
+      "next": "c1_dark"
+    },
+    {
+      "id": "c1_dark",
+      "type": "beat",
+      "background": "BG_DEPOT",
+      "characters": ["CHR_ELIAS"],
+      "text": "The depot goes **dark**. A thousand people start to !!panic!!.",
+      "fx": ["flicker"],
+      "next": "c1_fix"
+    },
+    {
+      "id": "c1_fix",
+      "type": "minigame",
+      "minigame": "timing_ring",
+      "title": "Reset the breakers",
+      "background": "BG_DEPOT",
+      "text": "Tap when the needle is on the **yellow**.",
+      "settings": [
+        "time $ring_time",
+        "hits $ring_hits",
+        "misses $ring_misses",
+        "speed $ring_speed",
+        "speed_step $ring_speed_step",
+        "arc $ring_arc"
+      ],
+      "options": [
+        { "id": "success", "title": "Clean reset", "minScore": 1, "effects": ["hope +1"], "next": "c1_fix_ok" },
+        { "id": "fail", "title": "Third try lucky", "minScore": 0, "next": "c1_fix_slow" }
+      ]
+    },
+    {
+      "id": "c1_fix_ok",
+      "type": "beat",
+      "background": "BG_DEPOT",
+      "characters": ["CHR_ELIAS"],
+      "text": "You find the fault. At 9:40 the **lights come back**.",
+      "fx": ["flash"],
+      "next": "c1_maya"
+    },
+    {
+      "id": "c1_fix_slow",
+      "type": "beat",
+      "background": "BG_DEPOT",
+      "characters": ["CHR_ELIAS"],
+      "text": "Sparks, a burnt thumb, and then the **lights come back**. Nobody claps.",
+      "next": "c1_maya"
+    },
+    {
+      "id": "c1_maya",
+      "type": "beat",
+      "background": "BG_DEPOT",
+      "characters": ["CHR_MAYA"],
+      "text": "**Maya** waves from the bus window. You were meant to be on the **next one**.",
+      "next": "c1_nobus"
+    },
+    {
+      "id": "c1_nobus",
+      "type": "beat",
+      "background": "BG_DEPOT",
+      "characters": ["CHR_ELIAS"],
+      "text": "There is no next one.",
+      "next": "c1_phone"
+    },
+    {
+      "id": "c1_phone",
+      "type": "chat",
+      "background": "BG_DEPOT",
+      "speaker": "Maya",
+      "lines": [
+        { "speaker": "Maya", "text": "Dad? The lights came on. Mum says that was you." },
+        { "speaker": "Maya", "text": "Are you on the bus behind us?" },
+        { "speaker": "You", "text": "Right behind you, bug.", "failed": true }
+      ],
+      "next": "c1_run"
+    },
+    {
+      "id": "c1_run",
+      "type": "beat",
+      "background": "BG_STREET",
+      "characters": ["CHR_ELIAS", "CHR_DEAD"],
+      "text": "You grab what you can and run for **Kestrel House**.",
+      "effects": ["time 11", "music MUS_CHASE", "ambience AMB_STREET"],
+      "next": "c1_grab"
+    },
+    {
+      "id": "c1_grab",
+      "type": "minigame",
+      "minigame": "match3",
+      "title": "Supply grab",
+      "background": "BG_STREET",
+      "text": "Line up three. Fill the **water** and **food** bags.",
+      "settings": [
+        "time $match3_time",
+        "cols 6",
+        "rows 6",
+        "types 5",
+        "quota_water $match3_quota",
+        "quota_food $match3_quota"
+      ],
+      "options": [
+        { "id": "great", "title": "Great haul", "minScore": 100, "effects": ["water +$haul_great", "food +$haul_great"] },
+        { "id": "good", "title": "Decent haul", "minScore": 60, "effects": ["water +$haul_good", "food +$haul_good"] },
+        { "id": "poor", "title": "Poor haul", "minScore": 0, "effects": ["water +$haul_poor", "food +$haul_poor"] }
+      ],
+      "next": "c1_shelter"
+    },
+    {
+      "id": "c1_shelter",
+      "type": "beat",
+      "background": "BG_SHELTER",
+      "characters": ["CHR_ELIAS"],
+      "text": "A steel door under the stairs. The old civil-defence **shelter**. It smells of dust and paint.",
+      "effects": ["time 13", "music MUS_SHELTER", "ambience AMB_SHELTER"],
+      "next": "c1_scratch"
+    },
+    {
+      "id": "c1_scratch",
+      "type": "choice",
+      "background": "BG_DOOR",
+      "text": "Something !!scratches!! at the back door.",
+      "timer": 8,
+      "defaultOption": "shut",
+      "options": [
+        {
+          "id": "open",
+          "title": "Open it",
+          "subtitle": "It sounds small. It sounds alive.",
+          "effects": ["flag has_biscuit", "join biscuit", "noise +1"],
+          "next": "c1_dog_in"
+        },
+        {
+          "id": "shut",
+          "title": "Keep it shut",
+          "subtitle": "Nothing good is out there.",
+          "effects": ["hope -1"],
+          "next": "c1_dog_out"
+        }
+      ]
+    },
+    {
+      "id": "c1_dog_in",
+      "type": "beat",
+      "background": "BG_SHELTER",
+      "characters": ["CHR_ELIAS", "CHR_BISCUIT"],
+      "text": "A thin brown dog slips in and sits on your foot. The tag says **Biscuit**.",
+      "next": "c1_door"
+    },
+    {
+      "id": "c1_dog_out",
+      "type": "beat",
+      "background": "BG_DOOR",
+      "characters": ["CHR_ELIAS"],
+      "text": "The scratching stops. You tell yourself it was the wind.",
+      "next": "c1_door"
+    },
+    {
+      "id": "c1_door",
+      "type": "beat",
+      "background": "BG_DOOR",
+      "characters": ["CHR_ELIAS"],
+      "text": "The door won't hold by itself.",
+      "effects": ["time 15"],
+      "next": "c1_barricade"
+    },
+    {
+      "id": "c1_barricade",
+      "type": "minigame",
+      "minigame": "drag_drop",
+      "title": "Barricade",
+      "background": "BG_DOOR",
+      "text": "Drag the furniture to the **door**.",
+      "settings": ["time $drag_time", "items $drag_items"],
+      "options": [
+        { "id": "success", "title": "The door holds", "minScore": 1, "tags": ["Door holds"], "next": "c1_barricade_ok" },
+        { "id": "fail", "title": "Too slow", "minScore": 0, "effects": ["noise +2"], "next": "c1_barricade_bad" }
+      ]
+    },
+    {
+      "id": "c1_barricade_ok",
+      "type": "beat",
+      "background": "BG_DOOR",
+      "characters": ["CHR_ELIAS"],
+      "text": "Shelves, a workbench, a dead fridge. The door **holds**.",
+      "next": "c1_store"
+    },
+    {
+      "id": "c1_barricade_bad",
+      "type": "beat",
+      "background": "BG_DOOR",
+      "characters": ["CHR_ELIAS"],
+      "text": "A shelf slips and !!crashes!! down the steps. Something outside heard that.",
+      "fx": ["shake"],
+      "sfx": "SFX_ALARM",
+      "next": "c1_store"
+    },
+    {
+      "id": "c1_store",
+      "type": "choice",
+      "background": "BG_SHELTER",
+      "view": "plan",
+      "text": "Where do the **supplies** go?",
+      "options": [
+        {
+          "id": "shelves",
+          "title": "Open shelves",
+          "subtitle": "Make it feel like a home.",
+          "effects": ["hope +1"]
+        },
+        {
+          "id": "locker",
+          "title": "Hidden locker",
+          "subtitle": "In the boiler room, out of sight.",
+          "tags": ["Safe from theft"],
+          "effects": ["flag stash_hidden"]
+        }
+      ],
+      "next": "c1_radio"
+    },
+    {
+      "id": "c1_radio",
+      "type": "chat",
+      "background": "BG_SHELTER",
+      "speaker": "Radio",
+      "effects": ["time 19"],
+      "lines": [
+        { "speaker": "Sparrow", "text": "Anyone on this channel, this is **Sparrow**. Give me a name." },
+        { "speaker": "You", "text": "{name}. Kestrel House, the basement." },
+        { "speaker": "Sparrow", "text": "Hold on, {name}. We can't reach you yet." },
+        { "speaker": "Sparrow", "text": "Flat roof. **Dawn on the seventh day**. Show us a **light**." }
+      ],
+      "next": "c1_evening"
+    },
+    {
+      "id": "c1_evening",
+      "type": "event",
+      "background": "BG_SHELTER",
+      "chance": 0.7,
+      "effects": ["time 21"],
+      "next": "c1_night"
+    },
+    {
+      "id": "c1_night",
+      "type": "beat",
+      "background": "BG_SHELTER_DARK",
+      "characters": ["CHR_ELIAS"],
+      "effects": ["time 23"],
+      "text": "Night one. You count the tins **twice**.",
+      "next": "c1_rations"
+    },
+    {
+      "id": "c1_rations",
+      "type": "rations",
+      "background": "BG_SHELTER_DARK",
+      "text": "Night 1 rations",
+      "next": "c1_cliff"
+    },
+    {
+      "id": "c1_cliff",
+      "type": "beat",
+      "background": "BG_SHELTER_DARK",
+      "characters": ["CHR_ELIAS"],
+      "text": "!!Footsteps!! cross the floor above you. The building is supposed to be **empty**.",
+      "fx": ["flicker"],
+      "effects": ["music MUS_DREAD"],
+      "next": "c1_end"
+    },
+    {
+      "id": "c1_end",
+      "type": "chapterEnd",
+      "background": "BG_SHELTER_DARK",
+      "text": "Someone else is in Kestrel House."
+    }
+  ]
+}

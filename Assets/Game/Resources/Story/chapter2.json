@@ -1,0 +1,338 @@
+{
+  "id": "chapter2",
+  "number": 2,
+  "title": "Across the Street",
+  "start": "c2_card",
+  "nextChapter": "chapter3",
+  "recap": [
+    { "conditions": ["flag went_pharmacy"], "text": "You crossed the street to the **pharmacy**." },
+    { "conditions": ["flag went_flats"], "text": "You searched the flats upstairs." },
+    { "conditions": ["flag stayed_down"], "text": "You stayed below ground." },
+    { "conditions": ["has juno"], "text": "You took **Juno** in." },
+    { "conditions": ["flag fed_juno"], "text": "You left food for the girl." },
+    { "conditions": ["flag left_juno"], "text": "You walked away from the girl." }
+  ],
+  "nodes": [
+    {
+      "id": "c2_card",
+      "type": "card",
+      "text": "Day 2",
+      "effects": ["time 8", "music MUS_SHELTER", "ambience AMB_SHELTER"],
+      "next": "c2_morning"
+    },
+    {
+      "id": "c2_morning",
+      "type": "beat",
+      "background": "BG_SHELTER",
+      "characters": ["CHR_ELIAS"],
+      "text": "Morning. Grey light through the vent. The footsteps upstairs have **stopped**.",
+      "next": "c2_cutaway"
+    },
+    {
+      "id": "c2_cutaway",
+      "type": "beat",
+      "background": "BG_CUTAWAY",
+      "text": "You go over the shelter wall by wall. Old places hide **old things**.",
+      "next": "c2_inspect"
+    },
+    {
+      "id": "c2_inspect",
+      "type": "minigame",
+      "minigame": "hotspot",
+      "title": "Search the shelter",
+      "background": "BG_CUTAWAY",
+      "text": "Watch for a **glint**. Tap to search.",
+      "settings": ["time $hotspot_time", "cols 3", "rows 4", "targets 3", "searches $hotspot_searches"],
+      "options": [
+        { "id": "all", "title": "You find everything", "minScore": 100, "effects": ["water +$tank_water", "food +2"], "next": "c2_tank" },
+        { "id": "some", "title": "You find the tank", "minScore": 33, "effects": ["water +$tank_water"], "next": "c2_tank" },
+        { "id": "none", "title": "Dust and rust", "minScore": 0, "next": "c2_notank" }
+      ]
+    },
+    {
+      "id": "c2_tank",
+      "type": "beat",
+      "background": "BG_CUTAWAY",
+      "characters": ["CHR_ELIAS"],
+      "text": "Behind a rusted hatch: the old **water tank**. Still sealed.",
+      "next": "c2_plan"
+    },
+    {
+      "id": "c2_notank",
+      "type": "beat",
+      "background": "BG_CUTAWAY",
+      "characters": ["CHR_ELIAS"],
+      "text": "Dust. Rust. Nothing you can drink.",
+      "next": "c2_plan"
+    },
+    {
+      "id": "c2_plan",
+      "type": "choice",
+      "background": "BG_DOOR",
+      "text": "Daylight. How **far** do you go?",
+      "effects": ["time 10"],
+      "options": [
+        {
+          "id": "pharmacy",
+          "title": "Pharmacy",
+          "subtitle": "Across the street. Locked.",
+          "conditions": ["batteries >= 1"],
+          "lockedReason": "You need a battery for the torch.",
+          "effects": ["batteries -1", "noise +1", "flag went_pharmacy"],
+          "next": "c2_street"
+        },
+        {
+          "id": "flats",
+          "title": "The flats",
+          "subtitle": "Upstairs. Empty kitchens.",
+          "conditions": ["batteries >= 1"],
+          "lockedReason": "You need a battery for the torch.",
+          "effects": ["food +6", "water +4", "batteries -1", "flag went_flats"],
+          "next": "c2_flats"
+        },
+        {
+          "id": "stay",
+          "title": "Stay down",
+          "subtitle": "Quiet is safe.",
+          "effects": ["noise -2", "hope -1", "flag stayed_down"],
+          "next": "c2_stay"
+        }
+      ]
+    },
+    {
+      "id": "c2_street",
+      "type": "beat",
+      "background": "BG_STREET",
+      "characters": ["CHR_ELIAS", "CHR_DEAD"],
+      "text": "Forty steps of open road. You count **every one**.",
+      "effects": ["time 11", "music MUS_CHASE", "ambience AMB_STREET"],
+      "next": "c2_lock"
+    },
+    {
+      "id": "c2_lock",
+      "type": "minigame",
+      "minigame": "timing_ring",
+      "title": "Pick the lock",
+      "background": "BG_PHARMACY",
+      "text": "Tap when the needle is on the **yellow**.",
+      "settings": [
+        "time $lock_time",
+        "hits $lock_hits",
+        "misses $lock_misses",
+        "speed $lock_speed",
+        "speed_step $lock_speed_step",
+        "arc $lock_arc"
+      ],
+      "options": [
+        { "id": "success", "title": "The lock gives", "minScore": 1, "effects": ["medicine +2", "water +2"], "next": "c2_pharmacy_ok" },
+        { "id": "fail", "title": "You break the glass", "minScore": 0, "effects": ["medicine +2", "water +2", "noise +2"], "next": "c2_pharmacy_loud" }
+      ]
+    },
+    {
+      "id": "c2_pharmacy_ok",
+      "type": "beat",
+      "background": "BG_PHARMACY",
+      "characters": ["CHR_ELIAS"],
+      "text": "The lock gives. Shelves of **medicine**, half of them still full.",
+      "next": "c2_juno_pharmacy"
+    },
+    {
+      "id": "c2_pharmacy_loud",
+      "type": "beat",
+      "background": "BG_PHARMACY",
+      "characters": ["CHR_ELIAS"],
+      "text": "You run out of patience and put a brick through the glass. It is !!very loud!!.",
+      "fx": ["shake"],
+      "sfx": "SFX_ALARM",
+      "next": "c2_juno_pharmacy"
+    },
+    {
+      "id": "c2_juno_pharmacy",
+      "type": "beat",
+      "background": "BG_PHARMACY",
+      "characters": ["CHR_JUNO"],
+      "text": "Behind the counter, a **girl**. Ten, maybe. She is holding a rabbit with one ear.",
+      "effects": ["time 12"],
+      "next": "c2_juno_choice"
+    },
+    {
+      "id": "c2_flats",
+      "type": "beat",
+      "background": "BG_FLATS",
+      "characters": ["CHR_ELIAS"],
+      "text": "Third floor. Somebody left in a hurry. The cupboards are **full**.",
+      "effects": ["time 12"],
+      "next": "c2_peephole"
+    },
+    {
+      "id": "c2_stay",
+      "type": "beat",
+      "background": "BG_DOOR",
+      "characters": ["CHR_ELIAS"],
+      "text": "You sit with your back to the door and listen to the street.",
+      "effects": ["time 12"],
+      "next": "c2_peephole"
+    },
+    {
+      "id": "c2_peephole",
+      "type": "beat",
+      "background": "BG_STREET",
+      "view": "peephole",
+      "characters": ["CHR_JUNO"],
+      "text": "Through the door viewer: a **girl**, alone, at the pharmacy window. She is looking straight at your door.",
+      "effects": ["time 14"],
+      "next": "c2_juno_choice"
+    },
+    {
+      "id": "c2_juno_choice",
+      "type": "choice",
+      "background": "BG_STREET",
+      "text": "A child. **Alone**.",
+      "options": [
+        {
+          "id": "take",
+          "title": "Come with me",
+          "subtitle": "One more mouth.",
+          "effects": ["flag has_juno", "join juno"],
+          "next": "c2_juno_in"
+        },
+        {
+          "id": "feed",
+          "title": "Leave her food",
+          "subtitle": "And walk away.",
+          "conditions": ["food >= 2", "water >= 2"],
+          "lockedReason": "You have nothing to spare.",
+          "effects": ["food -2", "water -2", "flag fed_juno"],
+          "next": "c2_juno_fed"
+        },
+        {
+          "id": "leave",
+          "title": "Walk away",
+          "subtitle": "You can't save everyone.",
+          "effects": ["hope -2", "flag left_juno"],
+          "next": "c2_juno_left"
+        }
+      ]
+    },
+    {
+      "id": "c2_juno_in",
+      "type": "beat",
+      "background": "BG_SHELTER",
+      "characters": ["CHR_ELIAS", "CHR_JUNO"],
+      "text": "Her name is **Juno**. The rabbit is called Mister Half. She does not let go of your sleeve.",
+      "next": "c2_home"
+    },
+    {
+      "id": "c2_juno_fed",
+      "type": "beat",
+      "background": "BG_STREET",
+      "characters": ["CHR_ELIAS"],
+      "text": "You leave two tins and a bottle on the step. When you look back they are **gone**.",
+      "next": "c2_home"
+    },
+    {
+      "id": "c2_juno_left",
+      "type": "beat",
+      "background": "BG_DOOR",
+      "characters": ["CHR_ELIAS"],
+      "text": "You pull the door shut. You do not look through the viewer again.",
+      "next": "c2_home"
+    },
+    {
+      "id": "c2_home",
+      "type": "beat",
+      "background": "BG_SHELTER",
+      "characters": ["CHR_ELIAS"],
+      "text": "Back below ground. The barricade goes back up.",
+      "effects": ["time 17", "music MUS_SHELTER", "ambience AMB_SHELTER"],
+      "next": "c2_radio"
+    },
+    {
+      "id": "c2_radio",
+      "type": "chat",
+      "background": "BG_SHELTER",
+      "speaker": "Radio",
+      "effects": ["time 19"],
+      "lines": [
+        { "speaker": "Sparrow", "text": "Kestrel House. Still with us?" },
+        { "speaker": "You", "text": "Still here." },
+        { "speaker": "Sparrow", "text": "Five more dawns. Keep the **noise** down. They hunt by ear." }
+      ],
+      "next": "c2_maya"
+    },
+    {
+      "id": "c2_maya",
+      "type": "choice",
+      "background": "BG_SHELTER_DARK",
+      "text": "One message from **Maya**. One **battery**.",
+      "effects": ["time 20"],
+      "options": [
+        {
+          "id": "play",
+          "title": "Play it",
+          "subtitle": "Hear her voice.",
+          "conditions": ["batteries >= 1"],
+          "lockedReason": "No battery left.",
+          "effects": ["batteries -1", "hope +2", "flag heard_maya_1"],
+          "next": "c2_maya_play"
+        },
+        {
+          "id": "save",
+          "title": "Save the battery",
+          "subtitle": "Not tonight.",
+          "next": "c2_evening"
+        }
+      ]
+    },
+    {
+      "id": "c2_maya_play",
+      "type": "chat",
+      "background": "BG_SHELTER_DARK",
+      "speaker": "Voicemail",
+      "lines": [
+        { "speaker": "Maya", "text": "Dad, the bus has a toilet ON it." },
+        { "speaker": "Maya", "text": "Mum says you're on the next one. I saved you the **window**." }
+      ],
+      "next": "c2_evening"
+    },
+    {
+      "id": "c2_evening",
+      "type": "event",
+      "background": "BG_SHELTER",
+      "chance": 0.7,
+      "effects": ["time 21"],
+      "next": "c2_night"
+    },
+    {
+      "id": "c2_night",
+      "type": "beat",
+      "background": "BG_SHELTER_DARK",
+      "characters": ["CHR_ELIAS"],
+      "text": "The second night. The street outside never quite goes **quiet**.",
+      "effects": ["time 23"],
+      "next": "c2_rations"
+    },
+    {
+      "id": "c2_rations",
+      "type": "rations",
+      "background": "BG_SHELTER_DARK",
+      "text": "Night 2 rations",
+      "next": "c2_cliff"
+    },
+    {
+      "id": "c2_cliff",
+      "type": "beat",
+      "background": "BG_DOOR",
+      "text": "!!Knock. Knock. Knock.!! Three slow knocks. Then a woman's voice: \"**Please.**\"",
+      "fx": ["shake"],
+      "effects": ["music MUS_DREAD"],
+      "next": "c2_end"
+    },
+    {
+      "id": "c2_end",
+      "type": "chapterEnd",
+      "background": "BG_DOOR",
+      "text": "Someone is at the door."
+    }
+  ]
+}
