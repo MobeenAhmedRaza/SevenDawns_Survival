@@ -180,6 +180,22 @@ A file placed in `Assets/Game/Resources/Art/` or `Assets/Game/Resources/Audio/` 
 needs to change. Until a picture exists the screen shows a flat colour with the id on it, and
 characters are drawn as simple puppets.
 
+Pictures must be imported as sprites (Texture Type "Sprite (2D and UI)", Sprite Mode "Single"). The
+ids the game looks for:
+
+| File | Where it shows | Until it exists |
+|---|---|---|
+| `BG_<NAME>` | Scene background, stretched to the whole screen | Flat colour with the id |
+| `CHR_<NAME>` | Standing character in a scene | Puppet with the id |
+| `END_01` to `END_07` | Picture on the ending screen | Flat colour with the id |
+| `ICON_WATER`, `ICON_FOOD`, `ICON_BATTERIES`, `ICON_MEDICINE`, `ICON_HOPE`, `ICON_NOISE` | Resource chips in the status bar | Short name (WATER, FOOD, BATT, MEDS, HOPE, NOISE) |
+| `ICON_CLOCK` | Beside the day and hour in the status bar | Nothing |
+| `ICON_TOKEN` | Beside the token count on the title screen and in the shop | Nothing |
+| `TILE_<NAME>` for `WATER`, `FOOD`, `BATTERIES`, `MEDICINE`, `TORCH`, `SODA` | Tiles of the matching minigame, drawn on the tile's colour | `ICON_<NAME>` if that exists, otherwise a letter |
+| `SHOP_<ID>` for the ids in `shop.json` (`SHOP_WATER`, `SHOP_QUIET`) | Left of the item's row in the shop | `ICON_<ID>` if that exists, otherwise nothing |
+
+Other minigame art (panels, furniture, wires, hands) and the interface kit are not loaded from files yet.
+
 ## Translation
 
 Interface text is looked up by its English wording. `Seven Dawns > Write Translation Template` writes

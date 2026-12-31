@@ -1,0 +1,573 @@
+<title>Seven Dawns art request</title>
+<meta name="claude:search" content="Art request list for Seven Dawns, a portrait mobile survival story game. It lists every placeholder the art team needs to replace: characters, resource icons, backgrounds, ending pictures, minigame art and interface pieces, each with a file name, a short example and a rough sketch. Also called an asset list, art brief or shot list.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+  /* Layout: one reading column. Each section opens with the ask in one sentence, then rows of
+     sketch + file name + example. Sketches sit on a fixed pale "paper" chip in both themes. */
+  :root {
+    --bg: #f3f5f9;
+    --surface: #ffffff;
+    --ink: #172033;
+    --muted: #5b6579;
+    --rule: #d6dbe6;
+    --accent: #b86a00;         /* lamp amber: the story's thread is light */
+    --accent-soft: #fbeed6;
+    --paper: #e9edf4;          /* ground for sketches, same in both themes on purpose */
+    --line: #1b2230;           /* sketch outline, same in both themes on purpose */
+    --font-display: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+    --font-body: "Barlow", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #121826; --surface: #1a2233; --ink: #e8ecf4; --muted: #9aa5ba; --rule: #2c364b;
+      --accent: #f2b84b; --accent-soft: #33290f; --paper: #dfe4ee; --line: #1b2230;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #121826; --surface: #1a2233; --ink: #e8ecf4; --muted: #9aa5ba; --rule: #2c364b;
+    --accent: #f2b84b; --accent-soft: #33290f; --paper: #dfe4ee; --line: #1b2230;
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: var(--font-body); font-size: 17px; line-height: 1.5;
+    padding-block: 28px 64px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .page { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px; }
+  h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.1; }
+  h1 { font-size: 2.9rem; font-weight: 700; letter-spacing: 0.01em; }
+  h2 { font-size: 1.9rem; font-weight: 700; }
+  h3 { font-size: 1.25rem; font-weight: 600; letter-spacing: 0.02em; }
+  p { margin: 0; max-width: 68ch; }
+  code, .id { font-family: var(--font-mono); font-size: 0.82em; }
+  .id { color: var(--muted); overflow-wrap: anywhere; }
+  .muted { color: var(--muted); }
+
+  header { display: flex; flex-direction: column; gap: 12px; }
+  .kicker { font-family: var(--font-display); font-weight: 600; letter-spacing: 0.12em;
+            text-transform: uppercase; color: var(--accent); font-size: 1rem; }
+
+  /* the tally under the title */
+  .tally { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+           background: var(--rule); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+  .tally div { background: var(--surface); padding: 10px 14px; display: flex; flex-direction: column; }
+  .tally b { font-family: var(--font-display); font-size: 1.9rem; font-weight: 700; line-height: 1;
+             font-variant-numeric: tabular-nums; }
+  .tally span { color: var(--muted); font-size: 0.9rem; }
+
+  section { display: flex; flex-direction: column; gap: 16px; }
+  .ask { font-size: 1.12rem; font-weight: 600; border-left: 4px solid var(--accent);
+         padding: 6px 0 6px 14px; max-width: 70ch; }
+  .note { background: var(--accent-soft); border-radius: 6px; padding: 12px 16px; font-size: 0.96rem; }
+  .note p + p { margin-top: 6px; }
+
+  /* rows: sketch | text */
+  .rows { display: flex; flex-direction: column; border-top: 1px solid var(--rule); }
+  .row { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 16px; align-items: center;
+         padding: 12px 0; border-bottom: 1px solid var(--rule); }
+  .row.tall { grid-template-columns: 84px minmax(0, 1fr); align-items: start; }
+  .row.plain { grid-template-columns: minmax(0, 1fr); }
+  .row > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .row .name { font-weight: 600; }
+  .row .uses { font-size: 0.86rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .chip { background: var(--paper); border-radius: 10px; width: 84px; height: 84px;
+          display: grid; place-items: center; }
+  .chip.figure { height: 132px; }
+  .chip svg { width: 68px; height: 68px; display: block; }
+  .chip.figure svg { width: 72px; height: 124px; }
+
+  /* icon grid */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .tile { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px;
+          padding: 12px; display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 12px; align-items: center; }
+  .tile > div:last-child { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .tile .name { font-weight: 600; }
+  .tile .eg { font-size: 0.9rem; color: var(--muted); }
+
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px 28px; }
+  ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 4px; }
+  footer { color: var(--muted); font-size: 0.92rem; }
+  @media (min-width: 760px) { .tally { grid-template-columns: repeat(6, 1fr); } }
+
+  /* sketch drawing rules */
+  .sk { stroke: var(--line); stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
+  .sk-thin { stroke: var(--line); stroke-width: 3.2; stroke-linejoin: round; stroke-linecap: round; }
+  .nofill { fill: none; }
+  .ink { fill: var(--line); }
+  @media (max-width: 480px) {
+    body { font-size: 16px; }
+    h1 { font-size: 2.3rem; }
+  }
+  /* paper: A4, nothing split across pages, colours kept */
+  @page { size: A4; margin: 14mm 13mm; }
+  @media print {
+    body { background: #ffffff; padding: 0; font-size: 14.5px; }
+    /* block flow on paper: page-break rules are not reliable between flex items */
+    .page, section, .rows, header { display: block; max-width: none; }
+    .page > * + * { margin-top: 26px; }
+    section > * + *, header > * + * { margin-top: 12px; }
+    .tally { grid-template-columns: repeat(6, 1fr); }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .row, .tile, .note, .tally, li, p { break-inside: avoid; }
+    h2, h3, .ask, section > .muted { break-after: avoid; }
+    .chip.figure { height: 112px; }
+    .chip.figure svg { width: 60px; height: 104px; }
+  }
+</style>
+
+<!-- Sketch library. Rough examples only: they show what each thing is, not the final style. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-water" viewBox="0 0 96 96">
+      <path class="sk" fill="#9cc7f5" d="M38 20h20v8c0 6 10 10 10 20v32a8 8 0 0 1-8 8H36a8 8 0 0 1-8-8V48c0-10 10-14 10-20z"/>
+      <rect class="sk" fill="#2F7FE0" x="28" y="52" width="40" height="18"/>
+      <rect class="sk" fill="#eef2f8" x="39" y="8" width="18" height="12" rx="3"/>
+    </symbol>
+    <symbol id="i-food" viewBox="0 0 96 96">
+      <rect class="sk" fill="#D9772B" x="22" y="18" width="52" height="62" rx="7"/>
+      <rect class="sk" fill="#f4e3c1" x="22" y="38" width="52" height="24"/>
+      <rect class="sk" fill="#c9ced8" x="22" y="18" width="52" height="10" rx="4"/>
+      <ellipse class="sk-thin" fill="#D9772B" cx="48" cy="50" rx="9" ry="6"/>
+    </symbol>
+    <symbol id="i-battery" viewBox="0 0 96 96">
+      <rect class="sk" fill="#c9ced8" x="39" y="8" width="18" height="12" rx="3"/>
+      <rect class="sk" fill="#C9A412" x="29" y="20" width="38" height="66" rx="7"/>
+      <rect class="sk" fill="#3a4357" x="29" y="20" width="38" height="16" rx="6"/>
+      <path class="sk-thin" fill="#ffffff" d="M51 42 39 61h8l-3 15 13-20h-8z"/>
+    </symbol>
+    <symbol id="i-medicine" viewBox="0 0 96 96">
+      <path class="sk nofill" d="M36 28v-8a5 5 0 0 1 5-5h14a5 5 0 0 1 5 5v8"/>
+      <rect class="sk" fill="#C93B4B" x="12" y="28" width="72" height="54" rx="9"/>
+      <path class="sk-thin" fill="#ffffff" d="M42 40h12v9h9v12h-9v9H42v-9h-9V49h9z"/>
+    </symbol>
+    <symbol id="i-hope" viewBox="0 0 96 96">
+      <path class="sk nofill" d="M48 6v8M16 22l6 6M80 22l-6 6M8 48h8M80 48h8"/>
+      <path class="sk" fill="#FFD45C" d="M48 20a24 24 0 0 0-14 43c3 3 4 6 4 9h20c0-3 1-6 4-9a24 24 0 0 0-14-43z"/>
+      <rect class="sk" fill="#c9ced8" x="38" y="72" width="20" height="14" rx="4"/>
+      <path class="sk-thin nofill" d="M42 58l6-10 6 10"/>
+    </symbol>
+    <symbol id="i-noise" viewBox="0 0 96 96">
+      <path class="sk" fill="#6B748F" d="M12 38h14l20-17v54L26 58H12z"/>
+      <path class="sk nofill" d="M58 36a17 17 0 0 1 0 24M68 26a31 31 0 0 1 0 44"/>
+    </symbol>
+    <symbol id="i-token" viewBox="0 0 96 96">
+      <circle class="sk" fill="#E0B412" cx="48" cy="48" r="36"/>
+      <circle class="sk-thin" fill="#f6d45a" cx="48" cy="48" r="25"/>
+      <path class="sk-thin" fill="#ffffff" d="M34 56a14 14 0 0 1 28 0z"/>
+      <path class="sk-thin nofill" d="M48 32v5M33 39l4 4M63 39l-4 4"/>
+    </symbol>
+    <symbol id="i-clock" viewBox="0 0 96 96">
+      <circle class="sk" fill="#eef2f8" cx="48" cy="50" r="34"/>
+      <path class="sk nofill" d="M48 30v20l13 9"/>
+      <path class="sk" fill="#C93B4B" d="M38 6h20v8H38z"/>
+    </symbol>
+    <symbol id="i-torch" viewBox="0 0 96 96">
+      <rect class="sk" fill="#6B748F" x="8" y="38" width="46" height="20" rx="5"/>
+      <path class="sk" fill="#c9ced8" d="M54 36l18-9v42l-18-9z"/>
+      <rect class="sk-thin" fill="#FFD45C" x="24" y="33" width="12" height="6" rx="2"/>
+      <path class="sk nofill" d="M80 36l8-5M82 48h9M80 60l8 5"/>
+    </symbol>
+    <symbol id="i-soda" viewBox="0 0 96 96">
+      <rect class="sk" fill="#c9ced8" x="35" y="8" width="26" height="10" rx="3"/>
+      <rect class="sk" fill="#2F9E6B" x="29" y="16" width="38" height="70" rx="9"/>
+      <path class="sk-thin" fill="#ffffff" d="M29 44c13-10 25 10 38 0v14c-13 10-25-10-38 0z"/>
+    </symbol>
+    <symbol id="i-crate" viewBox="0 0 96 96">
+      <rect class="sk" fill="#b98a52" x="12" y="34" width="72" height="48" rx="4"/>
+      <path class="sk nofill" d="M12 50h72M12 66h72M36 34v48M60 34v48"/>
+      <path class="sk" fill="#9cc7f5" d="M24 34V20h8v14zM44 34V16h8v18zM64 34V20h8v14z"/>
+    </symbol>
+    <symbol id="i-blanket" viewBox="0 0 96 96">
+      <rect class="sk" fill="#8b6fb0" x="14" y="30" width="68" height="40" rx="18"/>
+      <circle class="sk" fill="#a78ac9" cx="66" cy="50" r="18"/>
+      <path class="sk-thin nofill" d="M66 50a6 6 0 1 0 6 6M22 40h26M22 60h26"/>
+      <path class="sk nofill" d="M34 28v44M48 28v44"/>
+    </symbol>
+
+    <!-- one figure, coloured per character through CSS variables -->
+    <symbol id="fig" viewBox="0 0 80 140">
+      <rect class="sk" style="fill:var(--leg,#3a4357)" x="26" y="94" width="12" height="40" rx="5"/>
+      <rect class="sk" style="fill:var(--leg,#3a4357)" x="42" y="94" width="12" height="40" rx="5"/>
+      <rect class="sk" style="fill:var(--body,#6B748F)" x="9" y="56" width="12" height="40" rx="6"/>
+      <rect class="sk" style="fill:var(--body,#6B748F)" x="59" y="56" width="12" height="40" rx="6"/>
+      <rect class="sk" style="fill:var(--body,#6B748F)" x="20" y="50" width="40" height="54" rx="13"/>
+      <circle class="sk" style="fill:var(--skin,#f0c9a4)" cx="40" cy="30" r="20"/>
+      <circle class="ink" cx="33" cy="33" r="2.8"/>
+      <circle class="ink" cx="47" cy="33" r="2.8"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="page">
+
+  <header>
+    <span class="kicker">Art request · placeholders to replace</span>
+    <h1>Seven Dawns</h1>
+    <p>A man, a basement shelter, seven days until rescue. Portrait mobile story game with choices and
+       short minigames. The game is fully playable today with flat coloured boxes in place of art.
+       This is the list of what those boxes need to become.</p>
+    <div class="tally" aria-label="What is needed, in numbers">
+      <div><b>7</b><span>characters</span></div>
+      <div><b>10</b><span>resource icons</span></div>
+      <div><b>13</b><span>backgrounds</span></div>
+      <div><b>7</b><span>ending pictures</span></div>
+      <div><b>10</b><span>minigame sets</span></div>
+      <div><b>5</b><span>shop items</span></div>
+    </div>
+  </header>
+
+  <section>
+    <h2>How to deliver</h2>
+    <div class="two">
+      <ul>
+        <li><b>Style:</b> flat shapes, thick dark outlines, simple dot eyes, muted colours with one strong accent. Our own look, not a copy of the reference game.</li>
+        <li><b>Format:</b> PNG. Transparent background for characters, icons and props.</li>
+        <li><b>File name:</b> exactly the name shown in grey, for example <code>BG_SHELTER.png</code>. The game picks a file up by its name.</li>
+      </ul>
+      <ul>
+        <li><b>Backgrounds:</b> 1080 × 1920, portrait. The top 8% is under the status bar and the lower third is under the caption, so keep the important part in the middle.</li>
+        <li><b>Characters:</b> about 600 × 1200, full body, feet on the bottom edge.</li>
+        <li><b>Icons:</b> 256 × 256. Must still read at 48 px.</li>
+        <li><b>Ending pictures:</b> 1280 × 720, landscape.</li>
+      </ul>
+    </div>
+    <div class="note">
+      <p><b>About the sketches on this page.</b> They are rough examples that show what each thing is. They are not the style to match.
+         For finish and level of detail, use the reference clips in <code>ASSET_LIST.md</code> (section numbers are given under each heading).</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>1. Characters</h2>
+    <p class="ask">Need 7 characters: 2 men (one 38, one 61), 1 woman, 2 girls (8 and 10), 1 dog, and a group of the dead.</p>
+    <p class="muted">Reference: ASSET_LIST.md section 3.1. First pass is one standing, front-facing pose each. Build them as cut-out puppets (head, body, arms, legs as separate pieces) so they can sway and blink.</p>
+    <div class="rows">
+      <div class="row tall">
+        <div class="chip figure"><svg viewBox="0 0 80 140" style="--body:#2F5D8A;--leg:#27405f">
+          <use href="#fig"/>
+          <path class="sk" fill="#3b2a20" d="M21 27a19 19 0 0 1 38 0c-8-7-30-7-38 0z"/>
+          <rect class="sk-thin" fill="#E07B2B" x="20" y="70" width="40" height="8"/>
+          <path class="sk-thin nofill" d="M34 42h12"/>
+        </svg></div>
+        <div>
+          <span class="name">Elias Ward, 38 · the player</span>
+          <span class="id">CHR_ELIAS.png</span>
+          <span>Electrician. Work overalls with a hi-vis band, tool belt, tired face, short dark hair. On screen in almost every scene, so he comes first.</span>
+          <span class="uses">Used in 76 scenes</span>
+        </div>
+      </div>
+      <div class="row tall">
+        <div class="chip figure"><svg viewBox="0 0 80 140" style="--body:#8a7355;--leg:#4a4f5c">
+          <use href="#fig"/>
+          <ellipse class="sk-thin" fill="#d3d8e0" cx="21" cy="27" rx="4.5" ry="8"/>
+          <ellipse class="sk-thin" fill="#d3d8e0" cx="59" cy="27" rx="4.5" ry="8"/>
+          <path class="sk-thin" fill="#d3d8e0" d="M31 41q9-6 18 0q-9 4-18 0z"/>
+          <circle class="sk-thin" fill="#E0B412" cx="66" cy="100" r="4.5"/>
+          <path class="sk-thin nofill" d="M66 105v12M66 113h4"/>
+        </svg></div>
+        <div>
+          <span class="name">Victor, 61 · neighbour from flat 4B</span>
+          <span class="id">CHR_VICTOR.png</span>
+          <span>Widower. Cardigan, grey hair at the sides, moustache, wary look. Carries a sack of tins and holds the roof key.</span>
+          <span class="uses">Used in 6 scenes</span>
+        </div>
+      </div>
+      <div class="row tall">
+        <div class="chip figure"><svg viewBox="0 0 80 140" style="--body:#2F9E6B;--leg:#1f5a43">
+          <ellipse class="sk" fill="#2a1d18" cx="62" cy="32" rx="6" ry="12"/>
+          <use href="#fig"/>
+          <path class="sk" fill="#2a1d18" d="M21 28a19 19 0 0 1 38 0c-9-9-29-9-38 0z"/>
+          <rect class="sk-thin" fill="#ffffff" x="9" y="72" width="12" height="10"/>
+          <path class="sk-thin" fill="#ffffff" d="M37 60h6v5h5v6h-5v5h-6v-5h-5v-6h5z"/>
+        </svg></div>
+        <div>
+          <span class="name">Nadia, 34 · paramedic</span>
+          <span class="id">CHR_NADIA.png</span>
+          <span>Green paramedic uniform, hair tied back, a bandage on one forearm, medical bag. Calm and capable.</span>
+          <span class="uses">Used in 4 scenes</span>
+        </div>
+      </div>
+      <div class="row tall">
+        <div class="chip figure"><svg viewBox="0 0 80 140" style="--body:#E0B412;--leg:#4a4f5c">
+          <g transform="translate(8.8 29) scale(0.78)">
+            <circle class="sk" fill="#E0B412" cx="40" cy="29" r="25"/>
+            <use href="#fig" width="80" height="140"/>
+            <path class="sk" fill="#5a3b28" d="M24 24q16-12 32 0q-16-4-32 0z"/>
+            <ellipse class="sk-thin" fill="#f3f0ea" cx="68" cy="100" rx="7" ry="9"/>
+            <path class="sk-thin" fill="#f3f0ea" d="M65 92l-2-13 7 11z"/>
+          </g>
+        </svg></div>
+        <div>
+          <span class="name">Juno, 10 · girl hiding alone</span>
+          <span class="id">CHR_JUNO.png</span>
+          <span>Small for her age. Yellow raincoat with the hood up, carries a toy rabbit with one ear. Later needs a second pose: sick with fever, lying down.</span>
+          <span class="uses">Used in 5 scenes</span>
+        </div>
+      </div>
+      <div class="row tall">
+        <div class="chip figure"><svg viewBox="0 0 80 140" style="--body:#C93B4B;--leg:#3a4357">
+          <g transform="translate(12.8 42.9) scale(0.68)">
+            <circle class="sk" fill="#3b2a20" cx="17" cy="30" r="8"/>
+            <circle class="sk" fill="#3b2a20" cx="63" cy="30" r="8"/>
+            <use href="#fig" width="80" height="140"/>
+            <path class="sk" fill="#3b2a20" d="M21 27a19 19 0 0 1 38 0c-8-7-30-7-38 0z"/>
+            <path class="sk-thin nofill" d="M34 41q6 5 12 0"/>
+          </g>
+        </svg></div>
+        <div>
+          <span class="name">Maya, 8 · Elias's daughter</span>
+          <span class="id">CHR_MAYA.png</span>
+          <span>Red coat, pigtails, school backpack. Seen once, waving from a bus window, and again in the good endings. The player should miss her.</span>
+          <span class="uses">Used in 1 scene and the Home to Maya ending picture</span>
+        </div>
+      </div>
+      <div class="row tall">
+        <div class="chip figure"><svg viewBox="0 0 80 140">
+          <path class="sk nofill" d="M60 116q16-4 11-22"/>
+          <ellipse class="sk" fill="#c8964e" cx="43" cy="106" rx="21" ry="25"/>
+          <rect class="sk" fill="#c8964e" x="29" y="104" width="10" height="29" rx="5"/>
+          <rect class="sk" fill="#c8964e" x="45" y="104" width="10" height="29" rx="5"/>
+          <path class="sk" fill="#9c6f33" d="M25 60l-7-15 15 6zM47 57l10-13 3 17z"/>
+          <circle class="sk" fill="#c8964e" cx="37" cy="70" r="17"/>
+          <ellipse class="sk-thin" fill="#ecd7ad" cx="30" cy="77" rx="9" ry="7"/>
+          <circle class="ink" cx="24" cy="75" r="3"/>
+          <circle class="ink" cx="40" cy="66" r="2.8"/>
+        </svg></div>
+        <div>
+          <span class="name">Biscuit · stray dog</span>
+          <span class="id">CHR_BISCUIT.png</span>
+          <span>Scruffy medium-sized mongrel, tan, one ear up and one down. Sitting pose. Friendly, a bit thin.</span>
+          <span class="uses">Used in 1 scene, then on the rations table</span>
+        </div>
+      </div>
+      <div class="row tall">
+        <div class="chip figure"><svg viewBox="0 0 80 140" style="--body:#73826f;--leg:#4d5a4b;--skin:#b9c7ae">
+          <g transform="rotate(-7 40 132)">
+            <use href="#fig"/>
+            <circle class="sk-thin" fill="#ffffff" cx="33" cy="33" r="5"/>
+            <circle class="sk-thin" fill="#ffffff" cx="47" cy="33" r="5"/>
+            <path class="sk-thin nofill" d="M33 44h14M24 78l10 8M52 66l6 10"/>
+          </g>
+        </svg></div>
+        <div>
+          <span class="name">The dead · a group</span>
+          <span class="id">CHR_DEAD.png</span>
+          <span>3 to 6 figures in torn everyday clothes, grey-green skin, empty white eyes, slumped. Unsettling, not gory. Mostly seen through the door viewer and on the street.</span>
+          <span class="uses">Used in 9 scenes</span>
+        </div>
+      </div>
+    </div>
+    <div class="two">
+      <div>
+        <h3>Also needed, second pass</h3>
+        <ul>
+          <li>Round portrait of each character (rations table, chat header)</li>
+          <li>Elias: running, carrying a box, back view</li>
+          <li>Faces: neutral, scared, relieved, sick, sad</li>
+          <li>Health looks: weak, critical</li>
+          <li>Elias with a thin red scratch on his forearm</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Never drawn</h3>
+        <ul>
+          <li><b>Sparrow</b>, the rescue radio operator, is only a voice. No art needed.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>2. Resources</h2>
+    <p class="ask">Need 10 icons: 4 supplies, 2 meters, 1 coin, 1 clock, and 2 extra tiles for the matching minigame.</p>
+    <p class="muted">Reference: ASSET_LIST.md section 3.4. The colours in the sketches are the ones the game uses for each resource today. Keep one colour per resource so players can tell them apart at a glance.</p>
+
+    <h3>Supplies, counted in the status bar</h3>
+    <div class="grid">
+      <div class="tile"><div class="chip"><svg><use href="#i-water"/></svg></div>
+        <div><span class="name">Water</span><span class="id">ICON_WATER.png</span><span class="eg">A sealed bottle. Blue.</span></div></div>
+      <div class="tile"><div class="chip"><svg><use href="#i-food"/></svg></div>
+        <div><span class="name">Food</span><span class="id">ICON_FOOD.png</span><span class="eg">A tin of beans. Orange.</span></div></div>
+      <div class="tile"><div class="chip"><svg><use href="#i-battery"/></svg></div>
+        <div><span class="name">Batteries</span><span class="id">ICON_BATTERIES.png</span><span class="eg">One fat battery. Yellow.</span></div></div>
+      <div class="tile"><div class="chip"><svg><use href="#i-medicine"/></svg></div>
+        <div><span class="name">Medicine</span><span class="id">ICON_MEDICINE.png</span><span class="eg">First-aid case with a white cross. Red.</span></div></div>
+    </div>
+
+    <h3>Meters, 0 to 10</h3>
+    <div class="grid">
+      <div class="tile"><div class="chip"><svg><use href="#i-hope"/></svg></div>
+        <div><span class="name">Hope</span><span class="id">ICON_HOPE.png</span><span class="eg">A lit bulb. Light is the story's symbol, so not a heart.</span></div></div>
+      <div class="tile"><div class="chip"><svg><use href="#i-noise"/></svg></div>
+        <div><span class="name">Noise</span><span class="id">ICON_NOISE.png</span><span class="eg">Sound waves. Noise draws the dead, so it should feel like a warning.</span></div></div>
+    </div>
+
+    <h3>Coin and clock</h3>
+    <div class="grid">
+      <div class="tile"><div class="chip"><svg><use href="#i-token"/></svg></div>
+        <div><span class="name">Token</span><span class="id">ICON_TOKEN.png</span><span class="eg">The game's coin. Gold, with a rising sun.</span></div></div>
+      <div class="tile"><div class="chip"><svg><use href="#i-clock"/></svg></div>
+        <div><span class="name">Countdown</span><span class="id">ICON_CLOCK.png</span><span class="eg">Small clock beside the day and the hours left until rescue.</span></div></div>
+    </div>
+
+    <h3>Extra tiles for the matching minigame</h3>
+    <p class="muted">The board has 6 kinds of tile: water, food, batteries, medicine (the four icons above, on a square tile) plus these two.</p>
+    <div class="grid">
+      <div class="tile"><div class="chip"><svg><use href="#i-torch"/></svg></div>
+        <div><span class="name">Torch</span><span class="id">TILE_TORCH.png</span><span class="eg">Hand torch. Grey-blue.</span></div></div>
+      <div class="tile"><div class="chip"><svg><use href="#i-soda"/></svg></div>
+        <div><span class="name">Soda</span><span class="id">TILE_SODA.png</span><span class="eg">Drinks can. Green.</span></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>3. Shop items</h2>
+    <p class="ask">Need 5 shop pictures: each is a resource shown as a pack, bigger and richer than its icon.</p>
+    <p class="muted">Reference: ASSET_LIST.md section 3.4, shop item art.</p>
+    <div class="grid">
+      <div class="tile"><div class="chip"><svg><use href="#i-crate"/></svg></div>
+        <div><span class="name">Water crate</span><span class="id">SHOP_WATER.png</span><span class="eg">Six sealed bottles in a crate.</span></div></div>
+      <div class="tile"><div class="chip"><svg><use href="#i-food"/></svg></div>
+        <div><span class="name">Ration box</span><span class="id">SHOP_FOOD.png</span><span class="eg">A box of tins, mostly beans.</span></div></div>
+      <div class="tile"><div class="chip"><svg><use href="#i-battery"/></svg></div>
+        <div><span class="name">Battery pack</span><span class="id">SHOP_BATTERIES.png</span><span class="eg">A pack of batteries, still in the wrapper.</span></div></div>
+      <div class="tile"><div class="chip"><svg><use href="#i-medicine"/></svg></div>
+        <div><span class="name">First-aid kit</span><span class="id">SHOP_MEDICINE.png</span><span class="eg">Open kit, one clean dose.</span></div></div>
+      <div class="tile"><div class="chip"><svg><use href="#i-blanket"/></svg></div>
+        <div><span class="name">Door padding</span><span class="id">SHOP_QUIET.png</span><span class="eg">Rolled blankets to muffle the door.</span></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>4. Backgrounds</h2>
+    <p class="ask">Need 13 backgrounds: 5 in the shelter, 4 in the building above it, 4 outside. One is the same room twice, lit and dark.</p>
+    <p class="muted">Reference: ASSET_LIST.md section 3.2. Listed by how often each is on screen, most used first. Kestrel House is a 1960s apartment block; the shelter is its old civil-defence basement.</p>
+    <div class="rows">
+      <div class="row plain"><div><span class="name">Shelter main room</span><span class="id">BG_SHELTER.png</span>
+        <span>Concrete basement room with one warm lamp, bunks, metal shelves, a workbench with a radio. Home for the whole game.</span><span class="uses">Used in 34 scenes</span></div></div>
+      <div class="row plain"><div><span class="name">Shelter main room, lights out</span><span class="id">BG_SHELTER_DARK.png</span>
+        <span>The same room and the same layout at night: near black, torchlight or a candle, long shadows.</span><span class="uses">Used in 30 scenes</span></div></div>
+      <div class="row plain"><div><span class="name">Shelter door, close up</span><span class="id">BG_DOOR.png</span>
+        <span>Heavy steel door from the inside, with a bolt, a door viewer at eye height and furniture stacked against it.</span><span class="uses">Used in 23 scenes</span></div></div>
+      <div class="row plain"><div><span class="name">Flat roof</span><span class="id">BG_ROOF.png</span>
+        <span>Roof of the block at first light: water tank, a row of old roof lamps, the city below, room for a helicopter.</span><span class="uses">Used in 16 scenes</span></div></div>
+      <div class="row plain"><div><span class="name">Street outside</span><span class="id">BG_STREET.png</span>
+        <span>Empty street by day: abandoned cars, the pharmacy opposite, Kestrel House behind. Dead figures get added on top.</span><span class="uses">Used in 9 scenes</span></div></div>
+      <div class="row plain"><div><span class="name">Stairwell</span><span class="id">BG_STAIRS.png</span>
+        <span>Concrete stairs seen from below, eight floors, dim, a painted floor number on the wall.</span><span class="uses">Used in 8 scenes</span></div></div>
+      <div class="row plain"><div><span class="name">Bus depot</span><span class="id">BG_DEPOT.png</span>
+        <span>Big depot hall at night, crowded evacuation buses, emergency lights. The opening scene.</span><span class="uses">Used in 7 scenes</span></div></div>
+      <div class="row plain"><div><span class="name">Boiler room</span><span class="id">BG_BOILER.png</span>
+        <span>Small side room: old boiler, pipes, a generator, a metal locker that can hide supplies.</span><span class="uses">Used in 6 scenes</span></div></div>
+      <div class="row plain"><div><span class="name">Pharmacy</span><span class="id">BG_PHARMACY.png</span>
+        <span>Looted chemist's shop: tipped shelves, a counter a child could hide behind.</span><span class="uses">Used in 4 scenes</span></div></div>
+      <div class="row plain"><div><span class="name">Shelter cutaway</span><span class="id">BG_CUTAWAY.png</span>
+        <span>Cross-section of the basement, like a doll's house, showing every room at once. Used for the search minigame.</span><span class="uses">Used in 4 scenes</span></div></div>
+      <div class="row plain"><div><span class="name">Lift shaft</span><span class="id">BG_LIFT_SHAFT.png</span>
+        <span>Looking up a dark lift shaft: cables, a maintenance ladder, a stuck lift car above.</span><span class="uses">Used in 3 scenes</span></div></div>
+      <div class="row plain"><div><span class="name">Fire escape</span><span class="id">BG_FIRE_ESCAPE.png</span>
+        <span>Rusty iron stairs on the outside wall, seen from a landing, the street far below.</span><span class="uses">Used in 2 scenes</span></div></div>
+      <div class="row plain"><div><span class="name">Flats upstairs</span><span class="id">BG_FLATS.png</span>
+        <span>Corridor of abandoned flats: open doors, dropped suitcases, a door marked 4B.</span><span class="uses">Used in 1 scene</span></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>5. Ending pictures</h2>
+    <p class="ask">Need 7 ending pictures, one per ending.</p>
+    <p class="muted">Reference: none in ASSET_LIST.md, the endings were not in the video. These are the pictures players collect, so they get the most care.</p>
+    <div class="rows">
+      <div class="row plain"><div><span class="name">Nobody Left Behind · true ending</span><span class="id">END_01.png</span>
+        <span>A large helicopter lifts off the lit roof at dawn with Elias, Juno, Nadia, Victor and the dog all aboard.</span></div></div>
+      <div class="row plain"><div><span class="name">Home to Maya · good ending</span><span class="id">END_02.png</span>
+        <span>An airfield. Elias on his knees, Maya running across the tarmac to him.</span></div></div>
+      <div class="row plain"><div><span class="name">The Price of a Seat · bittersweet</span><span class="id">END_03.png</span>
+        <span>Inside the helicopter, three seats full. Through the open door, one small figure left on the roof.</span></div></div>
+      <div class="row plain"><div><span class="name">The Last Seat · heroic</span><span class="id">END_04.png</span>
+        <span>Elias alone on the roof beside the lamps, watching the helicopter leave. Juno's hand in Nadia's.</span></div></div>
+      <div class="row plain"><div><span class="name">Empty Seats · hollow</span><span class="id">END_05.png</span>
+        <span>Elias alone in a helicopter cabin, every other seat empty.</span></div></div>
+      <div class="row plain"><div><span class="name">The Scratch · tragic</span><span class="id">END_06.png</span>
+        <span>Elias shuts the helicopter door from the outside. A thin red line on his forearm.</span></div></div>
+      <div class="row plain"><div><span class="name">Missed the Dawn · bad ending</span><span class="id">END_07.png</span>
+        <span>A dark roof. The helicopter passes far away. The sky is turning orange.</span></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>6. Minigame art</h2>
+    <p class="ask">Need art for 10 minigames. Each is one panel plus a few small pieces.</p>
+    <p class="muted">Reference: ASSET_LIST.md section 4, with a clip for each mechanic. File names for these get agreed when the first set is ready.</p>
+    <div class="rows">
+      <div class="row plain"><div><span class="name">Supply grab · match three</span>
+        <span>Board frame, 6 square tiles (see Resources), 2 collection bags for water and food.</span></div></div>
+      <div class="row plain"><div><span class="name">Reset the breakers · timing ring</span>
+        <span>Electrical breaker panel, a round dial, a needle, a target mark.</span></div></div>
+      <div class="row plain"><div><span class="name">Pick the lock · timing ring</span>
+        <span>Close-up of a padlock on a pharmacy shutter, the same dial and needle.</span></div></div>
+      <div class="row plain"><div><span class="name">Barricade · drag to the door</span>
+        <span>8 pieces of furniture: shelf, workbench, fridge, crate, locker, table, chair, pallet. Plus a marked drop zone at the door.</span></div></div>
+      <div class="row plain"><div><span class="name">Where the supplies go · floor plan</span>
+        <span>Top-down plan of the shelter with 2 zones to pick: open shelves in the main room, a hidden locker in the boiler room.</span></div></div>
+      <div class="row plain"><div><span class="name">Search the shelter · find the glint</span>
+        <span>16 small props that sit on the cutaway, 12 shown at a time: shelf, pipe, vent, crate, locker, boiler, tank, hatch, bench, drain, cupboard, fuse box, bunk, duct, barrel, sack. Plus a glint and a "found" tick.</span></div></div>
+      <div class="row plain"><div><span class="name">Fix the radio · join the wires</span>
+        <span>Open radio back panel, 4 wires at a time from 6 colours (red, blue, yellow, green, purple, orange), a socket for each end.</span></div></div>
+      <div class="row plain"><div><span class="name">Pull-start · tap fast</span>
+        <span>Old petrol generator, a pull cord in 3 positions, a charge meter.</span></div></div>
+      <div class="row plain"><div><span class="name">Hold the vent · hit the hands</span>
+        <span>Vent grille split into a 3 × 3 grid, a grey grabbing hand, a hit flash.</span></div></div>
+      <div class="row plain"><div><span class="name">Fill the jugs · hold and release</span>
+        <span>Roof tank tap, a clear jug with a fill band, a spill splash.</span></div></div>
+      <div class="row plain"><div><span class="name">Flash the code · repeat the signal</span>
+        <span>A hand torch or roof lamp, a short flash and a long flash, a far-off helicopter light that answers.</span></div></div>
+    </div>
+    <p class="muted">The two timing-ring games share one dial and needle, so that is 10 sets for 11 games.</p>
+  </section>
+
+  <section>
+    <h2>7. Interface</h2>
+    <p class="ask">Need 1 interface kit: status bar, caption box, choice cards, buttons, chat panel, rations table.</p>
+    <p class="muted">Reference: ASSET_LIST.md section 3.5, with a clip for each piece.</p>
+    <div class="two">
+      <ul>
+        <li>Status bar with the day, the countdown and 6 resource chips</li>
+        <li>Caption box, with a normal highlight colour and a danger colour for key words</li>
+        <li>Choice card, 2 and 3 across, with cost and reward pills</li>
+        <li>Main button, small button, locked button</li>
+        <li>Chapter title card and chapter-complete screen</li>
+      </ul>
+      <ul>
+        <li>Chat panel with message bubbles (door voice, phone text)</li>
+        <li>Rations row: portrait, health bar, Full / Half / None</li>
+        <li>Door-viewer mask: a round view with a dark surround</li>
+        <li>Minigame title banner and timer bar</li>
+        <li>Logo and app icon</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>Suggested order</h2>
+    <div class="rows">
+      <div class="row plain"><div><span class="name">First: one finished look</span>
+        <span>Elias, the shelter main room, the 6 status-bar icons. Enough to judge the style on a phone before anything else is drawn.</span></div></div>
+      <div class="row plain"><div><span class="name">Then: the most seen</span>
+        <span>Shelter in the dark, the door, the roof, the dead, the interface kit.</span></div></div>
+      <div class="row plain"><div><span class="name">Then: the rest</span>
+        <span>Other characters, remaining backgrounds, minigame sets in chapter order, shop items.</span></div></div>
+      <div class="row plain"><div><span class="name">Last: ending pictures</span>
+        <span>Drawn once the characters are final.</span></div></div>
+    </div>
+  </section>
+
+  <footer>
+    Counts come from the game's story files as built. Scene counts show how often a picture is on screen in one full play, across all branches.
+  </footer>
+</div>

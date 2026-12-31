@@ -41,6 +41,7 @@ namespace SevenDawns
             var panel = Ui.Panel("ShopPanel", root, new Color(0.04f, 0.06f, 0.11f, 1f), 0f, 0f, 1f, 1f, blocksTaps: true).rectTransform;
             Ui.Label("Header", panel, "SUPPLY DROP", 80, 0.05f, 0.905f, 0.95f, 0.965f, Ui.Accent).fontStyle = FontStyles.Bold;
             Ui.Label("Tokens", panel, Loc.T("TOKENS  {0}", profile.tokens), 48, 0.05f, 0.86f, 0.95f, 0.90f).fontStyle = FontStyles.Bold;
+            Art.Icon(panel, 0.28f, 0.862f, 0.34f, 0.898f, "ICON_TOKEN");
 
             if (state == null || !string.IsNullOrEmpty(state.failure) || !string.IsNullOrEmpty(state.endingId))
             {
@@ -54,9 +55,12 @@ namespace SevenDawns
                 {
                     var bought = item;
                     var row = Ui.Panel("Item_" + item.id, panel, Ui.Slate, 0.05f, top - 0.068f, 0.95f, top).rectTransform;
-                    Ui.Label("Title", row, item.title, 40, 0.03f, 0.50f, 0.62f, 0.95f, null, TextAlignmentOptions.Left).fontStyle = FontStyles.Bold;
+                    // SHOP_<ID> is the item's own picture; until it exists the resource icon stands in, then nothing.
+                    var id = item.id.ToUpperInvariant();
+                    var left = Art.Icon(row, 0.015f, 0.08f, 0.135f, 0.92f, "SHOP_" + id, "ICON_" + id) != null ? 0.15f : 0.03f;
+                    Ui.Label("Title", row, item.title, 40, left, 0.50f, 0.62f, 0.95f, null, TextAlignmentOptions.Left).fontStyle = FontStyles.Bold;
                     Ui.Label("Effect", row, string.Join(", ", StoryText.Tags(null, item.effects)) + "   " + Loc.T(item.text), 28,
-                        0.03f, 0.06f, 0.62f, 0.50f, Ui.Muted, TextAlignmentOptions.Left);
+                        left, 0.06f, 0.62f, 0.50f, Ui.Muted, TextAlignmentOptions.Left);
 
                     var soldOut = Shop.SoldOut(state, item);
                     var canBuy = Shop.CanBuy(profile, state, item);

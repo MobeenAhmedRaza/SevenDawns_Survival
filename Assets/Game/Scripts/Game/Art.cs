@@ -21,6 +21,31 @@ namespace SevenDawns
             return sprite;
         }
 
+        /// <summary>The sprite of the first of these ids that has art, or null if none has.</summary>
+        public static Sprite First(params string[] ids)
+        {
+            foreach (var id in ids)
+            {
+                var sprite = Sprite(id);
+                if (sprite != null) return sprite;
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// A small picture laid over part of a panel (a resource icon, a shop item). Returns null and
+        /// draws nothing when none of the ids has art yet, so the caller keeps its text stand-in.
+        /// </summary>
+        public static Image Icon(Transform parent, float x0, float y0, float x1, float y1, params string[] ids)
+        {
+            var sprite = First(ids);
+            if (sprite == null) return null;
+            var image = Ui.Panel("Icon", parent, Color.white, x0, y0, x1, y1);
+            image.sprite = sprite;
+            image.preserveAspect = true;
+            return image;
+        }
+
         /// <summary>Shows the sprite if there is one and reports whether it did.</summary>
         public static bool Show(Image image, string id, bool keepShape = true)
         {

@@ -38,7 +38,9 @@ namespace SevenDawns
                 Ui.Button("ContinueButton", root, "CONTINUE", Ui.Good, onContinue, 0.2f, 0.20f, 0.8f, 0.28f);
             Ui.Button("SettingsButton", root, "SETTINGS", Ui.SlateLight, onMenu, 0.2f, 0.115f, 0.49f, 0.175f, 34f);
             Ui.Button("ShopButton", root, "SHOP", Ui.SlateLight, onShop, 0.51f, 0.115f, 0.8f, 0.175f, 34f);
-            Ui.Label("Tokens", root, Loc.T("TOKENS  {0}", tokens), 34, 0.05f, 0.90f, 0.6f, 0.94f, Ui.Accent, TextAlignmentOptions.Left);
+            var coin = Art.Icon(root, 0.05f, 0.905f, 0.10f, 0.935f, "ICON_TOKEN");
+            Ui.Label("Tokens", root, Loc.T("TOKENS  {0}", tokens), 34, coin != null ? 0.11f : 0.05f, 0.90f, 0.6f, 0.94f, Ui.Accent,
+                TextAlignmentOptions.Left);
             Ui.Label("BuildNote", root, "Placeholder art and sound", 28, 0.05f, 0.05f, 0.95f, 0.09f, Ui.Muted);
         }
 

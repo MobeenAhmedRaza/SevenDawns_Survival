@@ -17,7 +17,7 @@ namespace SevenDawns
         {
             public string stat, label;
             public bool upIsGood;
-            public Image panel;
+            public Image panel, icon;      // icon is null until ICON_<STAT> art exists
             public TextMeshProUGUI name, value;
             public float shown, pulse, delta;
             public int target;
@@ -47,9 +47,11 @@ namespace SevenDawns
 
             var bar = Ui.Panel("HudBar", rect, Ui.Slate, 0f, 0.92f, 1f, 1f).rectTransform;
             var clockPanel = Ui.Panel("Clock", bar, Ui.Shade, 0.02f, 0.54f, 0.62f, 0.95f).rectTransform;
-            clock = Ui.Label("ClockText", clockPanel, "", 34, 0.03f, 0.05f, 0.50f, 0.95f, null, TextAlignmentOptions.Left);
+            var clockIcon = Art.Icon(clockPanel, 0.015f, 0.12f, 0.085f, 0.88f, "ICON_CLOCK");
+            clock = Ui.Label("ClockText", clockPanel, "", 34, clockIcon != null ? 0.10f : 0.03f, 0.05f, 0.52f, 0.95f, null,
+                TextAlignmentOptions.Left);
             clock.fontStyle = FontStyles.Bold;
-            countdown = Ui.Label("Countdown", clockPanel, "", 30, 0.50f, 0.05f, 0.97f, 0.95f, Ui.Accent, TextAlignmentOptions.Right);
+            countdown = Ui.Label("Countdown", clockPanel, "", 30, 0.52f, 0.05f, 0.97f, 0.95f, Ui.Accent, TextAlignmentOptions.Right);
 
             statusPanel = Ui.Panel("Status", bar, Ui.Good, 0.64f, 0.54f, 0.98f, 0.95f);
             status = Ui.Label("StatusText", statusPanel.transform, "", 30, 0.04f, 0.05f, 0.96f, 0.95f);
@@ -61,6 +63,7 @@ namespace SevenDawns
                 var x = 0.02f + i * (width + gap);
                 var chip = new Chip { stat = Layout[i].stat, label = Layout[i].label, upIsGood = Layout[i].upIsGood };
                 chip.panel = Ui.Panel("Chip_" + chip.stat, bar, Ui.Shade, x, 0.06f, x + width, 0.48f);
+                chip.icon = Art.Icon(chip.panel.transform, 0.05f, 0.1f, 0.45f, 0.9f, "ICON_" + chip.stat.ToUpperInvariant());
                 chip.name = Ui.Label("Name", chip.panel.transform, chip.label, 24, 0.06f, 0.1f, 0.60f, 0.9f, Ui.Muted,
                     TextAlignmentOptions.Left);
                 chip.value = Ui.Label("Value", chip.panel.transform, "0", 38, 0.50f, 0.05f, 0.94f, 0.95f, null,
@@ -106,13 +109,13 @@ namespace SevenDawns
                     chip.flash = change > 0 == chip.upIsGood ? Ui.Good : Ui.Danger;
                     chip.name.text = (change > 0 ? "+" : "") + change;
                     chip.name.color = Color.white;
+                    if (chip.icon != null) chip.icon.enabled = false;   // the change takes the icon's place for a moment
                 }
                 else if (!animate)
                 {
                     chip.shown = value;
                     chip.pulse = chip.delta = 0f;
-                    chip.name.text = chip.label;
-                    chip.name.color = Ui.Muted;
+                    ShowName(chip);
                 }
                 chip.target = value;
             }
@@ -189,11 +192,7 @@ namespace SevenDawns
                 chip.panel.rectTransform.localScale = Vector3.one * (1f + 0.18f * beat);
                 chip.panel.color = Color.Lerp(Ui.Shade, chip.flash, chip.pulse > 0f || chip.delta > 0f ? 0.35f + 0.65f * beat : 0f);
 
-                if (chip.delta > 0f && (chip.delta -= dt) <= 0f)
-                {
-                    chip.name.text = chip.label;
-                    chip.name.color = Ui.Muted;
-                }
+                if (chip.delta > 0f && (chip.delta -= dt) <= 0f) ShowName(chip);
             }
 
             // The clock rolls to its new time instead of jumping, and the colon ticks.
@@ -212,6 +211,14 @@ namespace SevenDawns
                 toastText.alpha = alpha;
                 if (toast <= 0f) toastPanel.gameObject.SetActive(false);
             }
+        }
+
+        // A chip at rest shows its icon, or its short name while there is no icon art.
+        static void ShowName(Chip chip)
+        {
+            chip.name.text = chip.icon != null ? "" : chip.label;
+            chip.name.color = Ui.Muted;
+            if (chip.icon != null) chip.icon.enabled = true;
         }
 
         // Low supplies and hope, and high noise, are shown in a warning colour that pulses.

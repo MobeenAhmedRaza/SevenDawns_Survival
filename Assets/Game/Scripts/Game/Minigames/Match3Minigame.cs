@@ -28,7 +28,8 @@ namespace SevenDawns
         enum Phase { Idle, Clear, Fall }
 
         MinigameShell shell;
-        Image[,] tiles;
+        Sprite[] art;              // per kind: TILE_<NAME>, else ICON_<NAME>, else null (letter on colour)
+        Image[,] tiles, pictures;
         TextMeshProUGUI[,] letters;
         readonly List<TextMeshProUGUI> quotaLabels = new List<TextMeshProUGUI>();
         readonly List<int> quotaTypes = new List<int>();
@@ -49,6 +50,13 @@ namespace SevenDawns
             var rows = Mathf.Clamp(shell.Setting("rows", 6), 4, 8);
             var types = Mathf.Clamp(shell.Setting("types", 5), 3, Kinds.Length);
             Board = new Match3Board(cols, rows, types, shell.Seed);
+
+            art = new Sprite[Kinds.Length];
+            for (var kind = 0; kind < Kinds.Length; kind++)
+            {
+                var id = Kinds[kind].name.ToUpperInvariant();
+                art[kind] = Art.First("TILE_" + id, "ICON_" + id);
+            }
 
             quotas = new int[types];
             for (var type = 0; type < types; type++)
@@ -76,12 +84,15 @@ namespace SevenDawns
             Ui.Panel("BoardBack", board, Ui.Shade, 0f, 0f, 1f, 1f);
 
             tiles = new Image[cols, rows];
+            pictures = new Image[cols, rows];
             letters = new TextMeshProUGUI[cols, rows];
             for (var y = 0; y < rows; y++)
                 for (var x = 0; x < cols; x++)
                 {
                     tiles[x, y] = Ui.Panel("Tile_" + x + "_" + y, board, Color.clear,
                         (x + 0.05f) / cols, (y + 0.05f) / rows, (x + 0.95f) / cols, (y + 0.95f) / rows);
+                    pictures[x, y] = Ui.Panel("Picture", tiles[x, y].transform, Color.clear, 0.1f, 0.1f, 0.9f, 0.9f);
+                    pictures[x, y].preserveAspect = true;
                     letters[x, y] = Ui.Label("Letter", tiles[x, y].transform, "", 64, 0.1f, 0.1f, 0.9f, 0.9f);
                     letters[x, y].fontStyle = FontStyles.Bold;
                 }
@@ -199,8 +210,11 @@ namespace SevenDawns
                 for (var x = 0; x < Board.Cols; x++)
                 {
                     var type = Board[x, y];
+                    var picture = type == Match3Board.Empty ? null : art[type];
                     tiles[x, y].color = type == Match3Board.Empty ? Color.clear : Kinds[type].colour;
-                    letters[x, y].text = type == Match3Board.Empty ? "" : Kinds[type].letter;
+                    pictures[x, y].sprite = picture;
+                    pictures[x, y].color = picture != null ? Color.white : Color.clear;
+                    letters[x, y].text = type == Match3Board.Empty || picture != null ? "" : Kinds[type].letter;
                     tiles[x, y].rectTransform.localScale = Vector3.one * (selected == (x, y) ? 1.14f : 1f);
                 }
 
