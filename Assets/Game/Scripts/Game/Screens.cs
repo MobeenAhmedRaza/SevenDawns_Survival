@@ -6,7 +6,7 @@ using Button = UnityEngine.UI.Button;
 
 namespace SevenDawns
 {
-    /// <summary>One method per screen. Each fills an empty root with placeholder interface.</summary>
+    /// <summary>One method per screen. Each fills an empty root.</summary>
     static class Screens
     {
         const float CaptionWordsPerSecond = 9f, ChatLineSeconds = 0.8f;
@@ -29,37 +29,39 @@ namespace SevenDawns
         public static void Title(RectTransform root, bool canContinue, int tokens, Action<string> onNew, Action onContinue,
             Action onMenu, Action onShop)
         {
-            Ui.Label("Logo", root, "SEVEN DAWNS", 130, 0.05f, 0.66f, 0.95f, 0.80f, Ui.Accent).fontStyle = FontStyles.Bold;
-            Ui.Label("Tagline", root, "Seven days. One shelter. Show them a light.", 40, 0.08f, 0.60f, 0.92f, 0.66f, Ui.Muted);
+            Ui.Panel("TitleShade", root, new Color(0.04f, 0.06f, 0.11f, 0.4f), 0f, 0f, 1f, 1f);
+            Art.Picture("Logo", root, "LOGO", 0.03f, 0.60f, 0.97f, 0.90f);
+            Ui.Label("Tagline", root, "Seven days. One shelter. Show them a light.", 40, 0.08f, 0.565f, 0.92f, 0.605f);
             Ui.Label("NameLabel", root, "Your name", 36, 0.15f, 0.505f, 0.85f, 0.545f, Ui.Muted);
             var field = Ui.Input("NameField", root, "Elias", GameState.NameMaxLength, 0.15f, 0.43f, 0.85f, 0.50f);
-            Ui.Button("NewGameButton", root, "NEW GAME", Ui.Accent, () => onNew(field.text), 0.2f, 0.30f, 0.8f, 0.38f);
+            Ui.Button("NewGameButton", root, "NEW GAME", Ui.Accent, () => onNew(field.text), 0.2f, 0.30f, 0.8f, 0.38f, icon: "right");
             if (canContinue)
-                Ui.Button("ContinueButton", root, "CONTINUE", Ui.Good, onContinue, 0.2f, 0.20f, 0.8f, 0.28f);
-            Ui.Button("SettingsButton", root, "SETTINGS", Ui.SlateLight, onMenu, 0.2f, 0.115f, 0.49f, 0.175f, 34f);
-            Ui.Button("ShopButton", root, "SHOP", Ui.SlateLight, onShop, 0.51f, 0.115f, 0.8f, 0.175f, 34f);
-            var coin = Art.Icon(root, 0.05f, 0.905f, 0.10f, 0.935f, "ICON_TOKEN");
-            Ui.Label("Tokens", root, Loc.T("TOKENS  {0}", tokens), 34, coin != null ? 0.11f : 0.05f, 0.90f, 0.6f, 0.94f, Ui.Accent,
-                TextAlignmentOptions.Left);
-            Ui.Label("BuildNote", root, "Placeholder art and sound", 28, 0.05f, 0.05f, 0.95f, 0.09f, Ui.Muted);
+                Ui.Button("ContinueButton", root, "CONTINUE", Ui.Good, onContinue, 0.2f, 0.20f, 0.8f, 0.28f, icon: "return");
+            Ui.Button("SettingsButton", root, "SETTINGS", Ui.SlateLight, onMenu, 0.2f, 0.115f, 0.49f, 0.175f, 34f, "gear");
+            Ui.Button("ShopButton", root, "SHOP", Ui.SlateLight, onShop, 0.51f, 0.115f, 0.8f, 0.175f, 34f, "shoppingCart");
+            var purse = Ui.Box("Purse", root, Ui.Slate, 0.04f, 0.925f, 0.46f, 0.97f, corners: 1.5f).rectTransform;
+            Art.Picture("Coin", purse, "ICON_TOKEN", 0.03f, 0.1f, 0.2f, 0.9f);
+            Ui.Heading("Tokens", purse, Loc.T("TOKENS  {0}", tokens), 34, 0.22f, 0.05f, 0.97f, 0.95f, Ui.Accent, TextAlignmentOptions.Left);
+            Ui.Label("BuildNote", root, "Placeholder sound", 28, 0.05f, 0.05f, 0.95f, 0.09f, Ui.Muted);
         }
 
         public static void Card(RectTransform root, Chapter chapter, Node node, GameState state, Action onContinue)
         {
             TapCatcher(root, onContinue);
+            Ui.Panel("CardShade", root, new Color(0.04f, 0.06f, 0.11f, 0.72f), 0f, 0f, 1f, 1f);
             Ui.Label("ChapterNumber", root, "CHAPTER " + chapter.number, 60, 0.1f, 0.60f, 0.9f, 0.66f, Ui.Muted);
-            Ui.Label("ChapterTitle", root, (chapter.title ?? "").ToUpperInvariant(), 120, 0.06f, 0.46f, 0.94f, 0.60f, Ui.Accent)
-                .fontStyle = FontStyles.Bold;
+            Ui.Heading("ChapterTitle", root, (chapter.title ?? "").ToUpperInvariant(), 120, 0.06f, 0.46f, 0.94f, 0.60f, Ui.Accent);
             Ui.Label("ChapterDay", root, StoryText.Rich(node.text, state), 54, 0.1f, 0.38f, 0.9f, 0.45f);
             Hint(root);
         }
 
         public static void Beat(RectTransform root, Node node, GameState state, Action onContinue)
         {
-            Characters(root, node.characters);
-            if (node.view == "peephole") Peephole(root);
-            var panel = Ui.Panel("Caption", root, Ui.Slate, 0.05f, 0.12f, 0.95f, 0.36f).rectTransform;
-            var caption = Ui.Label("CaptionText", panel, StoryText.Rich(node.text, state), 60, 0.05f, 0.08f, 0.95f, 0.92f);
+            var peephole = node.view == "peephole";
+            Characters(root, node.characters, state, peephole);
+            if (peephole) Peephole(root);
+            var panel = Ui.Box("Caption", root, Ui.Slate, 0.04f, 0.10f, 0.96f, 0.30f).rectTransform;
+            var caption = Ui.Label("CaptionText", panel, StoryText.Rich(node.text, state), 56, 0.05f, 0.08f, 0.95f, 0.92f);
             caption.fontStyle = FontStyles.Bold;
             Fx.Pop(panel, 0.94f);
 
@@ -99,9 +101,8 @@ namespace SevenDawns
                 else if (!hasReplies) onContinue();
             });
 
-            var panel = Ui.Panel("ChatPanel", root, Ui.Slate, 0.05f, 0.14f, 0.95f, 0.82f).rectTransform;
-            Ui.Label("ChatHeader", panel, (node.speaker ?? "").ToUpperInvariant(), 44, 0.05f, 0.90f, 0.95f, 0.98f, Ui.Accent)
-                .fontStyle = FontStyles.Bold;
+            var panel = Ui.Box("ChatPanel", root, Ui.Slate, 0.05f, 0.14f, 0.95f, 0.82f).rectTransform;
+            Ui.Heading("ChatHeader", panel, (node.speaker ?? "").ToUpperInvariant(), 44, 0.05f, 0.90f, 0.95f, 0.98f, Ui.Accent);
 
             // The rows share the space above the replies, so a long conversation still fits.
             const float gap = 0.02f;
@@ -121,13 +122,17 @@ namespace SevenDawns
                 }
                 else if (line.speaker == "You")
                 {
-                    var box = Ui.Panel("ChatBubbleYou", panel, line.failed ? Ui.Disabled : Ui.Columns[0], 0.24f, bottom, 0.96f, top);
+                    var box = Ui.Box("ChatBubbleYou", panel, line.failed ? Ui.Disabled : Ui.Columns[0], 0.20f, bottom, 0.84f, top);
                     Ui.Label("Text", box.transform, text, 40, 0.05f, 0.08f, 0.95f, 0.92f, null, TextAlignmentOptions.Right);
+                    Art.Portrait(box.transform, "Elias", 1.02f, 0f, 1.20f, 1f);
                     bubble = box.gameObject;
                 }
                 else
                 {
-                    var box = Ui.Panel("ChatBubble", panel, Ui.SlateLight, 0.04f, bottom, 0.76f, top);
+                    var box = Ui.Box("ChatBubble", panel, Ui.SlateLight, 0.16f, bottom, 0.80f, top);
+                    // The radio is only a voice, so a speaker with no portrait gets a signal instead.
+                    if (Art.Portrait(box.transform, line.speaker, -0.20f, 0f, -0.02f, 1f) == null)
+                        Ui.Icon(box.transform, "signal3", Ui.Accent, -0.17f, 0.2f, -0.05f, 0.8f);
                     Ui.Label("Text", box.transform, "<b>" + line.speaker + "</b>\n" + text, 40, 0.05f, 0.08f, 0.95f, 0.92f,
                         null, TextAlignmentOptions.Left);
                     bubble = box.gameObject;
@@ -147,11 +152,14 @@ namespace SevenDawns
                     var optionId = option.id;
                     var open = isAvailable(option);
                     var tags = StoryText.Tags(option.tags, option.effects);
-                    var label = (open || string.IsNullOrEmpty(option.lockedReason) ? option.title : option.lockedReason)
-                        + (tags.Count == 0 ? "" : "   <size=70%>(" + string.Join(", ", tags) + ")</size>");
-                    Ui.Button("Reply_" + option.id, replies.transform, label, open ? Ui.Columns[0] : Ui.Disabled,
-                        () => onChoose(optionId), 0f, 1f - (i + 1) * height + 0.03f, 1f, 1f - i * height - 0.03f, 38f)
-                        .interactable = open;
+                    var label = (open || string.IsNullOrEmpty(option.lockedReason) ? option.title : option.lockedReason);
+                    var button = Ui.Button("Reply_" + option.id, replies.transform, label, open ? Ui.Columns[0] : Ui.Disabled,
+                        () => onChoose(optionId), 0f, 1f - (i + 1) * height + 0.03f, 1f, 1f - i * height - 0.03f, 38f);
+                    button.interactable = open;
+                    if (tags.Count == 0) continue;
+                    // What it costs goes under the words.
+                    ((RectTransform)button.transform.Find("Label")).anchorMin = new Vector2(0.05f, 0.46f);
+                    Ui.Label("Tags", button.transform, string.Join("     ", tags), 30, 0.05f, 0.17f, 0.95f, 0.48f, Ui.Accent);
                 }
                 replies.SetActive(bubbles.Count == 0);
             }
@@ -177,28 +185,26 @@ namespace SevenDawns
         {
             var state = runner.State;
             var plan = node.view == "plan";
-            var prompt = Ui.Panel("Prompt", root, Ui.Slate, 0.05f, 0.77f, 0.95f, 0.888f).rectTransform;
+            var prompt = Ui.Box("Prompt", root, Ui.Slate, 0.04f, 0.77f, 0.96f, 0.88f).rectTransform;
             Ui.Label("PromptText", prompt, StoryText.Rich(node.text, state), 56, 0.05f, 0.08f, 0.95f, 0.92f)
                 .fontStyle = FontStyles.Bold;
 
             RectTransform fill = null;
             if (node.timer > 0)
             {
-                var bar = Ui.Panel("TimerBar", root, Ui.Shade, 0.05f, 0.745f, 0.95f, 0.76f).rectTransform;
+                var bar = Ui.Panel("TimerBar", root, new Color(0f, 0f, 0f, 0.7f), 0.05f, 0.728f, 0.95f, 0.76f).rectTransform;
                 fill = Ui.Panel("TimerFill", bar, Ui.Danger, 0f, 0f, 1f, 1f).rectTransform;
-                Ui.Label("TimerHint", root, "Choose fast", 32, 0.05f, 0.72f, 0.95f, 0.745f, Ui.Danger);
+                Ui.Label("TimerHint", bar, "Choose fast", 32, 0f, 0.05f, 1f, 0.95f).fontStyle = FontStyles.Bold;
             }
 
             const float margin = 0.04f, gap = 0.025f;
             var count = node.options.Count;
             var width = (1f - 2f * margin - gap * (count - 1)) / count;
 
-            // A floor plan: the options are rooms, drawn inside the outline of the building.
             if (plan)
             {
-                var walls = Ui.Panel("FloorPlan", root, Ui.Muted, 0.03f, 0.105f, 0.97f, 0.725f).rectTransform;
-                Ui.Panel("Floor", walls, Ui.Navy, 0.012f, 0.012f, 0.988f, 0.988f);
-                Ui.Label("PlanTitle", root, "FLOOR PLAN", 30, 0.05f, 0.69f, 0.95f, 0.72f, Ui.Muted);
+                FloorPlan(root, node, runner, onChoose);
+                return fill;
             }
 
             for (var i = 0; i < count; i++)
@@ -206,31 +212,72 @@ namespace SevenDawns
                 var option = node.options[i];
                 var available = runner.IsAvailable(option);
                 var x0 = margin + i * (width + gap);
-                var colour = !available ? Ui.Disabled : plan ? Ui.SlateLight : Ui.Columns[i % Ui.Columns.Length];
-                var column = Ui.Panel("Option_" + option.id, root, colour, x0, plan ? 0.125f : 0.12f, x0 + width, plan ? 0.685f : 0.71f)
-                    .rectTransform;
+                var colour = !available ? Ui.Disabled : Ui.Columns[i % Ui.Columns.Length];
+                var column = Ui.Box("Option_" + option.id, root, colour, x0, 0.10f, x0 + width, 0.71f).rectTransform;
 
-                Ui.Label("Title", column, (option.title ?? "").ToUpperInvariant(), 58, 0.06f, 0.80f, 0.94f, 0.96f)
-                    .fontStyle = FontStyles.Bold;
+                Ui.Heading("Title", column, (option.title ?? "").ToUpperInvariant(), 54, 0.06f, 0.865f, 0.94f, 0.97f);
                 var subtitle = available || string.IsNullOrEmpty(option.lockedReason) ? option.subtitle : option.lockedReason;
-                Ui.Label("Subtitle", column, StoryText.Rich(subtitle, state), 38, 0.08f, 0.62f, 0.92f, 0.80f);
-                Ui.Panel("IconPlaceholder", column, Ui.Shade, 0.2f, 0.36f, 0.8f, 0.60f);
-                var tags = Ui.Panel("Tags", column, Ui.Shade, 0.08f, 0.20f, 0.92f, 0.33f).rectTransform;
+                Ui.Label("Subtitle", column, StoryText.Rich(subtitle, state), 38, 0.07f, 0.745f, 0.93f, 0.865f);
+
+                // A place fills its frame; a person or a thing stands inside it.
+                var frame = Ui.Panel("Frame", column, Ui.Navy, 0.06f, 0.335f, 0.94f, 0.735f).rectTransform;
+                if (!string.IsNullOrEmpty(option.icon))
+                {
+                    if (option.icon.StartsWith("BG_")) Art.Crop(frame, option.icon, 0.02f, 0.015f, 0.98f, 0.985f);
+                    else Art.Picture("Picture", frame, option.icon, 0.06f, 0.05f, 0.94f, 0.95f);
+                }
+                if (!available) Ui.Panel("Shade", frame, new Color(0f, 0f, 0f, 0.55f), 0f, 0f, 1f, 1f);
+                var tags = Ui.Box("Tags", column, Ui.Shade, 0.06f, 0.185f, 0.94f, 0.32f, corners: 1.5f).rectTransform;
                 Ui.Label("TagsText", tags, string.Join("\n", StoryText.Tags(option.tags, option.effects)), 36,
                     0.04f, 0.06f, 0.96f, 0.94f);
 
                 var optionId = option.id;
-                Ui.Button("ChooseButton", column, !available ? "LOCKED" : plan ? "HERE" : "CHOOSE", Ui.Accent, () => onChoose(optionId),
-                    0.1f, 0.04f, 0.9f, 0.16f).interactable = available;
+                Ui.Button("ChooseButton", column, available ? "CHOOSE" : "LOCKED", Ui.Accent, () => onChoose(optionId),
+                    0.06f, 0.03f, 0.94f, 0.165f, 40f, available ? null : "locked").interactable = available;
             }
             return fill;
+        }
+
+        // Where each room's marker lies on PLAN_SHELTER_FLOOR_PLAN, as fractions of the picture from the bottom left.
+        static readonly (string zone, Rect rect)[] PlanZones =
+        {
+            ("PLAN_OPEN_SHELVES_ZONE", new Rect(0.215f, 0.49f, 0.29f, 0.28f)),
+            ("PLAN_HIDDEN_LOCKER_ZONE", new Rect(0.70f, 0.49f, 0.16f, 0.28f)),
+        };
+
+        /// <summary>The shelter from above, with a marker on each room and a card under it. Either can be tapped.</summary>
+        static void FloorPlan(RectTransform root, Node node, StoryRunner runner, Action<string> onChoose)
+        {
+            var width = root.rect.height * 0.41f;
+            var plan = Art.Sized("FloorPlan", root, "PLAN_SHELTER_FLOOR_PLAN", 0.5f, 0.54f, new Vector2(width, width)).rectTransform;
+            for (var i = 0; i < node.options.Count && i < PlanZones.Length; i++)
+            {
+                var option = node.options[i];
+                var optionId = option.id;
+                var available = runner.IsAvailable(option);
+
+                var at = PlanZones[i].rect;
+                var tap = Ui.Panel("Zone_" + option.id, plan, Color.clear, at.xMin, at.yMin, at.xMax, at.yMax, blocksTaps: true);
+                tap.gameObject.AddComponent<Button>().onClick.AddListener(() => { if (available) onChoose(optionId); });
+                // The marker is drawn in the middle of its canvas, which is 1.6 times as tall as the marker.
+                var size = at.height * width * 512f / 287f;
+                Fx.Pulse(Art.Sized("Marker", tap.transform, PlanZones[i].zone, 0.5f, 0.5f, new Vector2(size, size)).transform);
+
+                var x0 = i == 0 ? 0.04f : 0.51f;
+                var card = Ui.Box("Option_" + option.id, root, available ? Ui.SlateLight : Ui.Disabled, x0, 0.10f, x0 + 0.45f, 0.325f).rectTransform;
+                Ui.Heading("Title", card, (option.title ?? "").ToUpperInvariant(), 46, 0.05f, 0.78f, 0.95f, 0.96f);
+                Ui.Label("Subtitle", card, StoryText.Rich(option.subtitle, runner.State), 36, 0.05f, 0.54f, 0.95f, 0.78f);
+                Ui.Label("TagsText", card, string.Join("   ", StoryText.Tags(option.tags, option.effects)), 36, 0.05f, 0.38f, 0.95f, 0.54f, Ui.Accent);
+                Ui.Button("ChooseButton", card, available ? "HERE" : "LOCKED", Ui.Accent, () => onChoose(optionId),
+                    0.06f, 0.06f, 0.94f, 0.36f, 42f).interactable = available;
+            }
         }
 
         /// <summary>Stands in for a real minigame: the tester picks how it went.</summary>
         public static void Minigame(RectTransform root, Node node, StoryRunner runner, Action<string> onChoose)
         {
-            var panel = Ui.Panel("MinigamePanel", root, Ui.Slate, 0.05f, 0.14f, 0.95f, 0.86f).rectTransform;
-            Ui.Label("Header", panel, "MINIGAME", 70, 0.05f, 0.86f, 0.95f, 0.96f, Ui.Accent).fontStyle = FontStyles.Bold;
+            var panel = Ui.Box("MinigamePanel", root, Ui.Slate, 0.05f, 0.14f, 0.95f, 0.86f).rectTransform;
+            Ui.Heading("Header", panel, "MINIGAME", 70, 0.05f, 0.86f, 0.95f, 0.96f, Ui.Accent);
             Ui.Label("Id", panel, node.minigame, 34, 0.05f, 0.80f, 0.95f, 0.86f, Ui.Muted);
             Ui.Label("Description", panel, StoryText.Rich(node.text, runner.State), 48, 0.08f, 0.62f, 0.92f, 0.79f);
             Ui.Label("Note", panel, "Placeholder. Pick how it went:", 34, 0.05f, 0.54f, 0.95f, 0.60f, Ui.Muted);
@@ -250,10 +297,10 @@ namespace SevenDawns
         public static void Rations(RectTransform root, Node node, GameState state,
             IReadOnlyDictionary<string, Portion> plan, Action<string, Portion> onSet, Action onServe)
         {
-            var panel = Ui.Panel("RationsPanel", root, Ui.Slate, 0.04f, 0.10f, 0.96f, 0.88f).rectTransform;
-            Ui.Label("Header", panel, (node.text ?? "Rations").ToUpperInvariant(), 64, 0.05f, 0.90f, 0.95f, 0.98f, Ui.Accent)
-                .fontStyle = FontStyles.Bold;
-            Ui.Label("Supplies", panel, "Water " + state.water + "     Food " + state.food, 42, 0.05f, 0.84f, 0.95f, 0.90f);
+            var panel = Ui.Box("RationsPanel", root, Ui.Slate, 0.04f, 0.10f, 0.96f, 0.88f).rectTransform;
+            Ui.Heading("Header", panel, (node.text ?? "Rations").ToUpperInvariant(), 64, 0.05f, 0.90f, 0.95f, 0.98f, Ui.Accent);
+            Stock(panel, "ICON_WATER", state.water, 0.24f, 0.835f);
+            Stock(panel, "ICON_FOOD", state.food, 0.52f, 0.835f);
 
             var top = 0.80f;
             var warnings = new List<string>();
@@ -286,7 +333,8 @@ namespace SevenDawns
 
                 var row = Ui.Rect("Row_" + member.id, panel, 0.04f, top - 0.095f, 0.96f, top);
                 Ui.Label("Name", row, "<b>" + name + "</b>\n<size=70%><color=" + statusColour + ">" + status + "</color></size>", 42,
-                    0f, 0f, 0.36f, 1f, null, TextAlignmentOptions.Left);
+                    0.14f, 0f, 0.38f, 1f, null, TextAlignmentOptions.Left);
+                Art.Portrait(row, member.id == GameState.Player ? "Elias" : member.id, 0f, 0.02f, 0.13f, 0.98f);
 
                 // The dog's portion is all or nothing.
                 var portions = isDog ? new[] { Portion.None, Portion.Full } : new[] { Portion.None, Portion.Half, Portion.Full };
@@ -328,10 +376,10 @@ namespace SevenDawns
         public static void Event(RectTransform root, RandomEvent randomEvent, GameState state, Action onContinue)
         {
             TapCatcher(root, onContinue);
-            var panel = Ui.Panel("EventPanel", root, Ui.Slate, 0.05f, 0.12f, 0.95f, 0.44f).rectTransform;
+            var panel = Ui.Box("EventPanel", root, Ui.Slate, 0.04f, 0.12f, 0.96f, 0.44f).rectTransform;
             Ui.Label("EventText", panel, StoryText.Rich(randomEvent.text, state), 56, 0.05f, 0.30f, 0.95f, 0.94f)
                 .fontStyle = FontStyles.Bold;
-            var tags = Ui.Panel("EventTags", panel, Ui.Shade, 0.15f, 0.07f, 0.85f, 0.26f).rectTransform;
+            var tags = Ui.Box("EventTags", panel, Ui.Shade, 0.15f, 0.07f, 0.85f, 0.26f).rectTransform;
             Ui.Label("EventTagsText", tags, string.Join("     ", StoryText.Tags(null, randomEvent.effects)), 40,
                 0.04f, 0.06f, 0.96f, 0.94f, Ui.Accent);
             Hint(root);
@@ -339,43 +387,46 @@ namespace SevenDawns
 
         public static void GameOver(RectTransform root, FailState failure, int chapterNumber, Action onRetry, Action onTitle)
         {
-            var panel = Ui.Panel("GameOverPanel", root, Ui.Slate, 0.05f, 0.14f, 0.95f, 0.86f).rectTransform;
+            var panel = Ui.Box("GameOverPanel", root, Ui.Slate, 0.05f, 0.14f, 0.95f, 0.86f).rectTransform;
             Fx.Pop(panel, 0.9f);
-            Ui.Label("Header", panel, (failure?.title ?? "Game over").ToUpperInvariant(), 84, 0.05f, 0.80f, 0.95f, 0.95f, Ui.Danger)
-                .fontStyle = FontStyles.Bold;
-            Ui.Label("Text", panel, failure?.text ?? "", 50, 0.08f, 0.42f, 0.92f, 0.76f);
+            Ui.Heading("Header", panel, (failure?.title ?? "Game over").ToUpperInvariant(), 84, 0.05f, 0.80f, 0.95f, 0.95f, Ui.Danger);
+            Ui.Label("Text", panel, failure?.text ?? "", 50, 0.08f, 0.33f, 0.92f, 0.47f);
+            Art.Picture("Picture", panel, failure?.id == FailStates.Overrun ? "CHR_DEAD" : "ELIAS_CRITICAL", 0.1f, 0.48f, 0.9f, 0.80f);
             Ui.Button("RetryButton", panel, "RETRY CHAPTER " + chapterNumber, Ui.Accent, onRetry, 0.15f, 0.20f, 0.85f, 0.32f);
-            Ui.Button("TitleButton", panel, "BACK TO TITLE", Ui.SlateLight, onTitle, 0.2f, 0.06f, 0.8f, 0.16f);
+            Ui.Button("TitleButton", panel, "BACK TO TITLE", Ui.SlateLight, onTitle, 0.2f, 0.06f, 0.8f, 0.16f, icon: "home");
         }
 
         public static void ChapterEnd(RectTransform root, Chapter chapter, Node node, GameState state,
             Chapter next, ChapterWait wait, int earned, Action onNext, Action onTitle)
         {
-            var panel = Ui.Panel("ChapterEndPanel", root, Ui.Slate, 0.05f, 0.12f, 0.95f, 0.88f).rectTransform;
+            var panel = Ui.Box("ChapterEndPanel", root, Ui.Slate, 0.05f, 0.12f, 0.95f, 0.88f).rectTransform;
             Fx.Pop(panel, 0.94f);
-            Ui.Label("Header", panel, Loc.T("CHAPTER {0} COMPLETE", chapter.number), 72, 0.05f, 0.86f, 0.95f, 0.96f, Ui.Accent)
-                .fontStyle = FontStyles.Bold;
+            Ui.Heading("Header", panel, Loc.T("CHAPTER {0} COMPLETE", chapter.number), 72, 0.05f, 0.86f, 0.95f, 0.96f, Ui.Accent);
             Ui.Label("Title", panel, chapter.title, 46, 0.05f, 0.79f, 0.95f, 0.85f, Ui.Muted);
             Ui.Label("CliffHanger", panel, StoryText.Rich(node.text, state), 52, 0.08f, 0.64f, 0.92f, 0.78f)
                 .fontStyle = FontStyles.Bold;
-
-            var party = new List<string>();
-            foreach (var member in state.party)
-                party.Add(MemberName(state, member.id) + (member.id == GameState.Dog ? "" : " (" + Loc.T(HealthWord(member.health)) + ")"));
 
             // What the player did this chapter, in the chapter's own words.
             var did = new List<string>();
             foreach (var line in chapter.recap)
                 if (Conditions.All(state, line.conditions)) did.Add(StoryText.Rich(line.text, state));
-            Ui.Label("Decisions", panel, string.Join("\n", did), 36, 0.08f, 0.315f, 0.92f, 0.43f, Ui.Muted);
+            Ui.Label("Decisions", panel, string.Join("\n", did), 36, 0.08f, 0.31f, 0.92f, 0.415f, Ui.Muted);
 
-            Ui.Label("Recap", panel,
-                Loc.T("Water {0}     Food {1}", state.water, state.food) + "\n" +
-                Loc.T("Batteries {0}     Medicine {1}", state.batteries, state.medicine) + "\n" +
-                Loc.T("Hope {0}/{2}     Noise {1}/{2}", state.hope, state.noise, Balance.Get("meter_max")) + "\n" +
-                Loc.T("With you: {0}", string.Join(", ", party)) +
-                (earned > 0 ? "\n<color=" + StoryText.HighlightColor + ">" + Loc.T("+{0} tokens", earned) + "</color>" : ""),
-                40, 0.08f, 0.44f, 0.92f, 0.63f);
+            var stats = new[] { ("ICON_WATER", state.water), ("ICON_FOOD", state.food), ("ICON_BATTERIES", state.batteries),
+                ("ICON_MEDICINE", state.medicine), ("ICON_HOPE", state.hope), ("ICON_NOISE", state.noise) };
+            for (var i = 0; i < stats.Length; i++) Stock(panel, stats[i].Item1, stats[i].Item2, 0.04f + i * 0.155f, 0.575f, 0.145f);
+
+            // Who is still with the player, and how they are.
+            var left0 = 0.5f - state.party.Count * 0.085f;
+            for (var i = 0; i < state.party.Count; i++)
+            {
+                var member = state.party[i];
+                var spot = Ui.Rect("With_" + member.id, panel, left0 + i * 0.17f, 0.455f, left0 + (i + 1) * 0.17f, 0.565f);
+                Art.Portrait(spot, member.id == GameState.Player ? "Elias" : member.id, 0.1f, 0.28f, 0.9f, 1f);
+                Ui.Label("Health", spot, member.id == GameState.Dog ? MemberName(state, member.id) : Loc.T(HealthWord(member.health)), 28,
+                    0f, 0f, 1f, 0.26f, member.id == GameState.Dog || member.health >= 3 ? Ui.Muted : Ui.Danger);
+            }
+            if (earned > 0) Ui.Label("Earned", panel, Loc.T("+{0} tokens", earned), 38, 0.08f, 0.42f, 0.92f, 0.455f, Ui.Accent);
 
             if (next == null)
             {
@@ -384,7 +435,7 @@ namespace SevenDawns
             }
             else if (wait?.secondsLeft == null)
             {
-                Ui.Button("NextChapterButton", panel, "NEXT CHAPTER", Ui.Accent, onNext, 0.2f, 0.17f, 0.8f, 0.27f);
+                Ui.Button("NextChapterButton", panel, "NEXT CHAPTER", Ui.Accent, onNext, 0.2f, 0.17f, 0.8f, 0.27f, icon: "right");
             }
             else
             {
@@ -406,23 +457,23 @@ namespace SevenDawns
                 });
 
                 Ui.Button("WaitAdButton", panel, wait.adReady ? "WATCH AN AD" : "NO CONNECTION", wait.adReady ? Ui.Good : Ui.Disabled,
-                    wait.onAd, 0.06f, 0.155f, 0.49f, 0.235f, 38f).interactable = wait.adReady;
+                    wait.onAd, 0.06f, 0.155f, 0.49f, 0.235f, 38f, "movie").interactable = wait.adReady;
                 var canPay = wait.tokens >= wait.tokenCost;
                 Ui.Button("WaitTokensButton", panel,
                     Loc.T("USE {0} TOKENS", wait.tokenCost) + "\n<size=60%>" + Loc.T("you have {0}", wait.tokens) + "</size>",
                     canPay ? Ui.Accent : Ui.Disabled, wait.onTokens, 0.51f, 0.155f, 0.94f, 0.235f, 38f).interactable = canPay;
             }
-            Ui.Button("TitleButton", panel, "BACK TO TITLE", Ui.SlateLight, onTitle, 0.2f, 0.04f, 0.8f, 0.13f);
+            Ui.Button("TitleButton", panel, "BACK TO TITLE", Ui.SlateLight, onTitle, 0.2f, 0.04f, 0.8f, 0.13f, icon: "home");
         }
 
         /// <summary>The privacy question, asked once before the first game.</summary>
         public static void Consent(RectTransform root, Action<bool> onAnswer)
         {
             Ui.Panel("ConsentDim", root, new Color(0f, 0f, 0f, 0.85f), 0f, 0f, 1f, 1f, blocksTaps: true);
-            var panel = Ui.Panel("ConsentPanel", root, Ui.Navy, 0.07f, 0.24f, 0.93f, 0.76f).rectTransform;
-            Ui.Label("Header", panel, "YOUR PRIVACY", 64, 0.05f, 0.84f, 0.95f, 0.95f, Ui.Accent).fontStyle = FontStyles.Bold;
+            var panel = Ui.Box("ConsentPanel", root, Ui.Navy, 0.07f, 0.24f, 0.93f, 0.76f).rectTransform;
+            Ui.Heading("Header", panel, "YOUR PRIVACY", 64, 0.05f, 0.84f, 0.95f, 0.95f, Ui.Accent);
             Ui.Label("Text", panel,
-                "Seven Dawns can record how the game is played: which choices are made and where players get stuck. " +
+                "Last Haven can record how the game is played: which choices are made and where players get stuck. " +
                 "Nothing that names you is kept. It helps us fix what is too hard, and lets ads suit you better.",
                 40, 0.08f, 0.48f, 0.92f, 0.82f);
             Ui.Label("Note", panel, "The game plays the same either way. You can change this in Settings at any time.",
@@ -434,21 +485,15 @@ namespace SevenDawns
         public static void Ending(RectTransform root, Ending ending, Node node, GameState state, int found, int total, int earned,
             Action onReplay, Action onGallery, Action onTitle)
         {
-            var panel = Ui.Panel("EndingPanel", root, Ui.Slate, 0.05f, 0.10f, 0.95f, 0.885f).rectTransform;
+            var panel = Ui.Box("EndingPanel", root, Ui.Slate, 0.05f, 0.10f, 0.95f, 0.885f).rectTransform;
             Fx.Pop(panel, 0.94f);
-            Ui.Label("Tone", panel, (ending?.tone ?? "ending").ToUpperInvariant(), 36, 0.05f, 0.925f, 0.95f, 0.975f, Ui.Muted);
-            Ui.Label("Header", panel, (ending?.title ?? "The End").ToUpperInvariant(), 84, 0.05f, 0.82f, 0.95f, 0.925f, Ui.Accent)
-                .fontStyle = FontStyles.Bold;
+            Ui.Label("Tone", panel, (ending?.tone ?? "ending").ToUpperInvariant(), 36, 0.05f, 0.945f, 0.95f, 0.98f, Ui.Muted);
+            Ui.Heading("Header", panel, (ending?.title ?? "The End").ToUpperInvariant(), 84, 0.05f, 0.865f, 0.95f, 0.945f, Ui.Accent);
 
-            var art = Ui.Panel("EndingArt", panel, Color.clear, 0.2f, 0.60f, 0.8f, 0.81f);
-            if (!Art.Show(art, ending?.art))
-            {
-                art.color = Ui.Placeholder(ending?.art ?? "END", 0.5f, 0.45f);
-                Ui.Label("Id", art.transform, ending?.art ?? "", 30, 0.05f, 0.05f, 0.95f, 0.95f);
-            }
+            Art.Picture("EndingArt", panel, ending?.art, 0.03f, 0.52f, 0.97f, 0.86f);
 
             var text = string.IsNullOrEmpty(node.text) ? ending?.text : node.text;
-            var lines = Ui.Label("Text", panel, StoryText.Rich(text, state), 50, 0.07f, 0.38f, 0.93f, 0.59f);
+            var lines = Ui.Label("Text", panel, StoryText.Rich(text, state), 50, 0.07f, 0.35f, 0.93f, 0.51f);
             lines.fontStyle = FontStyles.Bold;
             Fx.Reveal(lines, CaptionWordsPerSecond * 0.6f);
 
@@ -457,11 +502,11 @@ namespace SevenDawns
             Ui.Label("Recap", panel, Loc.T("On the roof: {0}", string.Join(", ", party)) + "\n" +
                 Loc.T("Endings found: {0} of {1}", found, total) +
                 (earned > 0 ? "     <color=" + StoryText.HighlightColor + ">" + Loc.T("New ending  +{0} tokens", earned) + "</color>" : ""),
-                36, 0.07f, 0.285f, 0.93f, 0.37f, Ui.Muted);
+                36, 0.07f, 0.27f, 0.93f, 0.345f, Ui.Muted);
 
-            Ui.Button("ReplayButton", panel, "PLAY AGAIN", Ui.Accent, onReplay, 0.15f, 0.175f, 0.85f, 0.265f);
-            Ui.Button("GalleryButton", panel, "ENDINGS", Ui.SlateLight, onGallery, 0.15f, 0.085f, 0.485f, 0.16f, 36f);
-            Ui.Button("TitleButton", panel, "TITLE", Ui.SlateLight, onTitle, 0.515f, 0.085f, 0.85f, 0.16f, 36f);
+            Ui.Button("ReplayButton", panel, "PLAY AGAIN", Ui.Accent, onReplay, 0.15f, 0.165f, 0.85f, 0.26f, icon: "return");
+            Ui.Button("GalleryButton", panel, "ENDINGS", Ui.SlateLight, onGallery, 0.15f, 0.07f, 0.485f, 0.15f, 36f, "trophy");
+            Ui.Button("TitleButton", panel, "TITLE", Ui.SlateLight, onTitle, 0.515f, 0.07f, 0.85f, 0.15f, 36f, "home");
         }
 
         /// <summary>Every ending as a card: found ones with their title and tone, the rest as question marks.</summary>
@@ -469,7 +514,7 @@ namespace SevenDawns
         {
             var panel = Ui.Panel("GalleryPanel", root, new Color(0.04f, 0.06f, 0.11f, 1f), 0f, 0f, 1f, 1f, blocksTaps: true).rectTransform;
             var found = table.endings.FindAll(e => profile.HasEnding(e.id)).Count;
-            Ui.Label("Header", panel, "ENDINGS", 80, 0.05f, 0.88f, 0.95f, 0.96f, Ui.Accent).fontStyle = FontStyles.Bold;
+            Ui.Heading("Header", panel, "ENDINGS", 80, 0.05f, 0.88f, 0.95f, 0.96f, Ui.Accent);
             Ui.Label("Count", panel, found + " of " + table.endings.Count + " found", 40, 0.05f, 0.83f, 0.95f, 0.88f, Ui.Muted);
 
             var height = 0.68f / Mathf.Max(1, table.endings.Count);
@@ -478,10 +523,13 @@ namespace SevenDawns
                 var ending = table.endings[i];
                 var has = profile.HasEnding(ending.id);
                 var top = 0.82f - i * height;
-                var card = Ui.Panel("Ending_" + ending.id, panel, has ? Ui.SlateLight : Ui.Shade, 0.06f, top - height + 0.01f, 0.94f, top).rectTransform;
-                Ui.Label("Title", card, has ? ending.title : "? ? ?", 44, 0.04f, 0.1f, 0.62f, 0.9f, has ? Color.white : Ui.Muted,
-                    TextAlignmentOptions.Left).fontStyle = FontStyles.Bold;
-                Ui.Label("Tone", card, has ? ending.tone : "not found yet", 32, 0.62f, 0.1f, 0.96f, 0.9f, Ui.Muted, TextAlignmentOptions.Right);
+                var card = Ui.Box("Ending_" + ending.id, panel, has ? Ui.SlateLight : Ui.Slate, 0.06f, top - height + 0.01f, 0.94f, top).rectTransform;
+                // An ending not found yet keeps its picture secret.
+                if (has) Art.Picture("Picture", card, ending.art, 0.02f, 0.05f, 0.36f, 0.95f);
+                else Ui.Icon(card, "locked", Ui.Muted, 0.02f, 0.25f, 0.36f, 0.75f);
+                Ui.Heading("Title", card, has ? ending.title : "? ? ?", 40, 0.39f, 0.46f, 0.97f, 0.90f, has ? Color.white : Ui.Muted,
+                    TextAlignmentOptions.Left);
+                Ui.Label("Tone", card, has ? ending.tone : "not found yet", 32, 0.39f, 0.12f, 0.97f, 0.46f, Ui.Muted, TextAlignmentOptions.Left);
             }
             Ui.Button("GalleryCloseButton", panel, "CLOSE", Ui.Accent, onClose, 0.2f, 0.04f, 0.8f, 0.11f);
         }
@@ -531,17 +579,25 @@ namespace SevenDawns
         static void Hint(RectTransform root) =>
             Ui.Label("Hint", root, "Tap to continue", 34, 0.1f, 0.06f, 0.9f, 0.10f, Ui.Muted);
 
-        static void Characters(RectTransform root, List<string> ids)
+        /// <summary>An icon with a number beside it.</summary>
+        static void Stock(RectTransform panel, string icon, int amount, float x, float y, float width = 0.24f)
         {
-            const float width = 0.24f, gap = 0.04f;
-            var x = 0.5f - (ids.Count * width + (ids.Count - 1) * gap) / 2f;
-            var phase = 0f;
-            foreach (var id in ids)
-            {
-                Art.Character(root, id, x, 0.40f, x + width, 0.70f, phase);
-                x += width + gap;
-                phase += 1.3f;
-            }
+            var chip = Ui.Box("Stock_" + icon, panel, Ui.Shade, x, y, x + width, y + 0.055f, corners: 1.5f).rectTransform;
+            Art.Picture("Icon", chip, icon, 0.06f, 0.08f, 0.52f, 0.92f);
+            Ui.Heading("Amount", chip, amount.ToString(), 42, 0.52f, 0.05f, 0.94f, 0.95f);
+        }
+
+        // Feet go a little behind the caption, so people stand on the floor of the scene and not on the box.
+        static void Characters(RectTransform root, List<string> entries, GameState state, bool peephole)
+        {
+            var feet = peephole ? 0.36f : 0.265f;
+            var height = root.rect.height * (peephole ? 0.44f : 0.50f);
+            var width = peephole ? 0.5f : 0.84f;
+            // The dead are a crowd, so they stand at the back: drawn first.
+            foreach (var crowd in new[] { true, false })
+                for (var i = 0; i < entries.Count; i++)
+                    if (entries[i].StartsWith("CHR_DEAD") == crowd)
+                        Art.Character(root, entries[i], state, 0.5f + ((i + 0.5f) / entries.Count - 0.5f) * width, feet, height, i * 1.3f);
         }
     }
 }

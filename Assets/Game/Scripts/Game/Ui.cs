@@ -7,7 +7,7 @@ using Image = UnityEngine.UI.Image;
 namespace SevenDawns
 {
     /// <summary>
-    /// Builds the placeholder interface in code. Every position is a fraction of the parent
+    /// Builds the interface in code from the pieces of the UI kit in Assets/Art/UI Pack. Every position is a fraction of the parent
     /// (0 to 1, y going up), so the layout follows any portrait screen size.
     /// </summary>
     static class Ui
@@ -60,6 +60,44 @@ namespace SevenDawns
             return image;
         }
 
+        /// <summary>A panel with the kit's rounded, outlined corners. A bigger number makes the corners smaller.</summary>
+        public static Image Box(string name, Transform parent, Color color,
+            float x0, float y0, float x1, float y1, bool blocksTaps = false, float corners = 1f)
+        {
+            var image = Panel(name, parent, color, x0, y0, x1, y1, blocksTaps);
+            return Slice(image, "UI Blue/button_square_flat", corners);
+        }
+
+        /// <summary>Gives an image a picture whose corners keep their shape at any size.</summary>
+        public static Image Slice(Image image, string id, float corners = 1f)
+        {
+            image.sprite = Art.Sprite(id);
+            image.type = Image.Type.Sliced;
+            image.pixelsPerUnitMultiplier = corners;
+            return image;
+        }
+
+        /// <summary>One of the kit's white icons, in any colour.</summary>
+        public static Image Icon(Transform parent, string icon, Color color, float x0, float y0, float x1, float y1)
+        {
+            var image = Art.Picture("Icon", parent, "Game Icons/" + icon, x0, y0, x1, y1);
+            image.color = color;
+            return image;
+        }
+
+        static TMP_FontAsset headingFont;
+
+        /// <summary>A label in the kit's display font, for titles and buttons.</summary>
+        public static TextMeshProUGUI Heading(string name, Transform parent, string text, float size,
+            float x0, float y0, float x1, float y1, Color? color = null,
+            TextAlignmentOptions align = TextAlignmentOptions.Center)
+        {
+            var label = Label(name, parent, text, size, x0, y0, x1, y1, color, align);
+            if (headingFont == null) headingFont = Resources.Load<TMP_FontAsset>("Fonts/Heading");
+            if (headingFont != null) label.font = headingFont;
+            return label;
+        }
+
         public static TextMeshProUGUI Label(string name, Transform parent, string text, float size,
             float x0, float y0, float x1, float y1, Color? color = null,
             TextAlignmentOptions align = TextAlignmentOptions.Center)
@@ -78,9 +116,10 @@ namespace SevenDawns
         }
 
         public static Button Button(string name, Transform parent, string text, Color color, Action onClick,
-            float x0, float y0, float x1, float y1, float size = 44f)
+            float x0, float y0, float x1, float y1, float size = 44f, string icon = null)
         {
-            var image = Panel(name, parent, color, x0, y0, x1, y1, blocksTaps: true);
+            var image = Slice(Panel(name, parent, color, x0, y0, x1, y1, blocksTaps: true),
+                "UI Blue/button_rectangle_depth_gradient", size < 32f ? 2f : 1.2f);
             var button = image.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
             button.onClick.AddListener(() =>
@@ -94,8 +133,9 @@ namespace SevenDawns
             button.colors = colors;
 
             var dark = color.r * 0.299f + color.g * 0.587f + color.b * 0.114f > 0.6f;
-            Label("Label", image.transform, text, size, 0.04f, 0.08f, 0.96f, 0.92f, dark ? Navy : Color.white)
-                .fontStyle = FontStyles.Bold;
+            var ink = dark ? Navy : Color.white;
+            if (icon != null) Icon(image.transform, icon, ink, 0.05f, 0.24f, 0.19f, 0.84f);
+            Heading("Label", image.transform, text, size, icon != null ? 0.21f : 0.05f, 0.16f, 0.95f, 0.94f, ink);
             return button;
         }
 
@@ -110,11 +150,15 @@ namespace SevenDawns
 
             var field = go.GetComponent<TMP_InputField>();
             field.characterLimit = maxLength;
+            Slice(go.GetComponent<Image>(), "UI Blue/button_square_flat").color = SlateLight;
+            field.textComponent.color = field.caretColor = Color.white;
+            field.customCaretColor = true;
             field.pointSize = 52f;
             field.textComponent.alignment = TextAlignmentOptions.Center;
             if (field.placeholder is TMP_Text hint)
             {
                 hint.text = placeholder;
+                hint.color = Muted;
                 hint.alignment = TextAlignmentOptions.Center;
             }
             return field;

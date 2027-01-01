@@ -120,16 +120,15 @@ namespace SevenDawns
             });
         }
 
-        /// <summary>Squashes a rect flat for an instant every few seconds: a blink.</summary>
-        public static void Blink(RectTransform eyes, float phase)
+        /// <summary>Breathes a little larger and smaller, to draw the eye. Runs until the object is gone.</summary>
+        public static void Pulse(Transform target)
         {
-            var t = phase;
+            var t = 0f;
             Run(dt =>
             {
-                if (eyes == null) return false;
+                if (target == null) return false;
                 t += dt;
-                var cycle = t % 3.7f;
-                eyes.localScale = new Vector3(1f, cycle < 0.12f ? 0.1f : 1f, 1f);
+                target.localScale = Vector3.one * (1f + 0.04f * Mathf.Sin(t * 4f));
                 return true;
             });
         }

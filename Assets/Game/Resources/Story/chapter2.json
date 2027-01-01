@@ -16,6 +16,7 @@
     {
       "id": "c2_card",
       "type": "card",
+      "background": "BG_SHELTER",
       "text": "Day 2",
       "effects": ["time 8", "music MUS_SHELTER", "ambience AMB_SHELTER"],
       "next": "c2_morning"
@@ -53,7 +54,7 @@
       "id": "c2_tank",
       "type": "beat",
       "background": "BG_CUTAWAY",
-      "characters": ["CHR_ELIAS"],
+      "characters": ["CHR_ELIAS relieved"],
       "text": "Behind a rusted hatch: the old **water tank**. Still sealed.",
       "next": "c2_plan"
     },
@@ -61,7 +62,7 @@
       "id": "c2_notank",
       "type": "beat",
       "background": "BG_CUTAWAY",
-      "characters": ["CHR_ELIAS"],
+      "characters": ["CHR_ELIAS sad"],
       "text": "Dust. Rust. Nothing you can drink.",
       "next": "c2_plan"
     },
@@ -74,6 +75,7 @@
       "options": [
         {
           "id": "pharmacy",
+          "icon": "BG_PHARMACY",
           "title": "Pharmacy",
           "subtitle": "Across the street. Locked.",
           "conditions": ["batteries >= 1"],
@@ -83,6 +85,7 @@
         },
         {
           "id": "flats",
+          "icon": "BG_FLATS",
           "title": "The flats",
           "subtitle": "Upstairs. Empty kitchens.",
           "conditions": ["batteries >= 1"],
@@ -92,6 +95,7 @@
         },
         {
           "id": "stay",
+          "icon": "BG_SHELTER",
           "title": "Stay down",
           "subtitle": "Quiet is safe.",
           "effects": ["noise -2", "hope -1", "flag stayed_down"],
@@ -103,7 +107,7 @@
       "id": "c2_street",
       "type": "beat",
       "background": "BG_STREET",
-      "characters": ["CHR_ELIAS", "CHR_DEAD"],
+      "characters": ["CHR_ELIAS run", "CHR_DEAD"],
       "text": "Forty steps of open road. You count **every one**.",
       "effects": ["time 11", "music MUS_CHASE", "ambience AMB_STREET"],
       "next": "c2_lock"
@@ -112,9 +116,10 @@
       "id": "c2_lock",
       "type": "minigame",
       "minigame": "timing_ring",
+      "view": "lock",
       "title": "Pick the lock",
       "background": "BG_PHARMACY",
-      "text": "Tap when the needle is on the **yellow**.",
+      "text": "Tap when the needle is on the **green**.",
       "settings": [
         "time $lock_time",
         "hits $lock_hits",
@@ -132,7 +137,7 @@
       "id": "c2_pharmacy_ok",
       "type": "beat",
       "background": "BG_PHARMACY",
-      "characters": ["CHR_ELIAS"],
+      "characters": ["CHR_ELIAS relieved"],
       "text": "The lock gives. Shelves of **medicine**, half of them still full.",
       "next": "c2_juno_pharmacy"
     },
@@ -140,7 +145,7 @@
       "id": "c2_pharmacy_loud",
       "type": "beat",
       "background": "BG_PHARMACY",
-      "characters": ["CHR_ELIAS"],
+      "characters": ["CHR_ELIAS scared"],
       "text": "You run out of patience and put a brick through the glass. It is !!very loud!!.",
       "fx": ["shake"],
       "sfx": "SFX_ALARM",
@@ -150,7 +155,7 @@
       "id": "c2_juno_pharmacy",
       "type": "beat",
       "background": "BG_PHARMACY",
-      "characters": ["CHR_JUNO"],
+      "characters": ["CHR_JUNO scared"],
       "text": "Behind the counter, a **girl**. Ten, maybe. She is holding a rabbit with one ear.",
       "effects": ["time 12"],
       "next": "c2_juno_choice"
@@ -159,7 +164,7 @@
       "id": "c2_flats",
       "type": "beat",
       "background": "BG_FLATS",
-      "characters": ["CHR_ELIAS"],
+      "characters": ["CHR_ELIAS box"],
       "text": "Third floor. Somebody left in a hurry. The cupboards are **full**.",
       "effects": ["time 12"],
       "next": "c2_peephole"
@@ -178,7 +183,7 @@
       "type": "beat",
       "background": "BG_STREET",
       "view": "peephole",
-      "characters": ["CHR_JUNO"],
+      "characters": ["CHR_JUNO sad"],
       "text": "Through the door viewer: a **girl**, alone, at the pharmacy window. She is looking straight at your door.",
       "effects": ["time 14"],
       "next": "c2_juno_choice"
@@ -191,6 +196,7 @@
       "options": [
         {
           "id": "take",
+          "icon": "JUNO_PORTRAIT",
           "title": "Come with me",
           "subtitle": "One more mouth.",
           "effects": ["flag has_juno", "join juno"],
@@ -198,6 +204,7 @@
         },
         {
           "id": "feed",
+          "icon": "ICON_FOOD",
           "title": "Leave her food",
           "subtitle": "And walk away.",
           "conditions": ["food >= 2", "water >= 2"],
@@ -207,6 +214,7 @@
         },
         {
           "id": "leave",
+          "icon": "ELIAS_BACK",
           "title": "Walk away",
           "subtitle": "You can't save everyone.",
           "effects": ["hope -2", "flag left_juno"],
@@ -226,7 +234,7 @@
       "id": "c2_juno_fed",
       "type": "beat",
       "background": "BG_STREET",
-      "characters": ["CHR_ELIAS"],
+      "characters": ["CHR_ELIAS back"],
       "text": "You leave two tins and a bottle on the step. When you look back they are **gone**.",
       "next": "c2_home"
     },
@@ -234,7 +242,7 @@
       "id": "c2_juno_left",
       "type": "beat",
       "background": "BG_DOOR",
-      "characters": ["CHR_ELIAS"],
+      "characters": ["CHR_ELIAS sad"],
       "text": "You pull the door shut. You do not look through the viewer again.",
       "next": "c2_home"
     },
@@ -269,6 +277,7 @@
       "options": [
         {
           "id": "play",
+          "icon": "MAYA_PORTRAIT",
           "title": "Play it",
           "subtitle": "Hear her voice.",
           "conditions": ["batteries >= 1"],
@@ -278,6 +287,7 @@
         },
         {
           "id": "save",
+          "icon": "ICON_BATTERIES",
           "title": "Save the battery",
           "subtitle": "Not tonight.",
           "next": "c2_evening"

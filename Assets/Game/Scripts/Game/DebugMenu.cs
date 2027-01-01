@@ -41,7 +41,7 @@ namespace SevenDawns
             Ui.Clear(root);
             var panel = Ui.Panel("DebugPanel", root, new Color(0.03f, 0.04f, 0.08f, 1f), 0f, 0f, 1f, 1f, blocksTaps: true)
                 .rectTransform;
-            Ui.Label("Header", panel, "DEBUG", 60, 0.05f, 0.93f, 0.95f, 0.98f, Ui.Accent).fontStyle = FontStyles.Bold;
+            Ui.Heading("Header", panel, "DEBUG", 60, 0.05f, 0.93f, 0.95f, 0.98f, Ui.Accent);
             Ui.Button("CloseButton", panel, "CLOSE", Ui.SlateLight, Close, 0.06f, 0.03f, 0.48f, 0.09f, 36f);
             Ui.Button("DeleteSaveButton", panel, "DELETE SAVE", Ui.Danger, DeleteSave, 0.52f, 0.03f, 0.94f, 0.09f, 36f);
 

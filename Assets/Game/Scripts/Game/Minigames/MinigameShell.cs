@@ -51,9 +51,10 @@ namespace SevenDawns
             Game = game;
             Seed = Environment.TickCount;
 
-            var banner = Ui.Panel("MinigameBanner", root, Ui.Accent, 0.05f, 0.832f, 0.95f, 0.885f).rectTransform;
-            Ui.Label("Title", banner, (node.title ?? node.minigame ?? "").ToUpperInvariant(), 48, 0.03f, 0.05f, 0.97f, 0.95f, Ui.Navy)
-                .fontStyle = FontStyles.Bold;
+            // The scene behind is darkened, so the pieces in play stand out from it.
+            Ui.Panel("MinigameDim", root, new Color(0.03f, 0.04f, 0.08f, 0.5f), 0f, 0f, 1f, 1f);
+            var banner = Ui.Box("MinigameBanner", root, Ui.Accent, 0.04f, 0.83f, 0.96f, 0.88f).rectTransform;
+            Ui.Heading("Title", banner, (node.title ?? node.minigame ?? "").ToUpperInvariant(), 48, 0.03f, 0.05f, 0.97f, 0.95f, Ui.Navy);
             Ui.Label("Instruction", root, StoryText.Rich(node.text, runner.State), 38, 0.05f, 0.79f, 0.95f, 0.83f);
 
             time = timeLeft = Setting("time", 0) * this.help.timeScale;
@@ -97,6 +98,9 @@ namespace SevenDawns
         /// <summary>A whole-number difficulty setting from the story node, or the fallback.</summary>
         public int Setting(string key, int fallback) => Minigames.Setting(node, key, fallback);
 
+        /// <summary>The story node's "view": which of its looks a minigame should use.</summary>
+        public string View => node.view;
+
         public void Tick(float seconds)
         {
             if (flashLeft > 0f)
@@ -136,7 +140,7 @@ namespace SevenDawns
             effects.AddRange(result.rewards);
 
             Ui.Panel("ResultDim", root, new Color(0f, 0f, 0f, 0.6f), 0f, 0f, 1f, 0.925f, blocksTaps: true);
-            var panel = Ui.Panel("ResultPanel", root, Ui.Navy, 0.1f, 0.32f, 0.9f, 0.68f).rectTransform;
+            var panel = Ui.Box("ResultPanel", root, Ui.Navy, 0.1f, 0.32f, 0.9f, 0.68f).rectTransform;
             Fx.Pop(panel);
             Ui.Label("ResultHeader", panel, result.success ? "SUCCESS" : "FAILED", 84, 0.05f, 0.70f, 0.95f, 0.94f,
                 result.success ? Ui.Good : Ui.Danger).fontStyle = FontStyles.Bold;
@@ -146,7 +150,7 @@ namespace SevenDawns
             if (IsFailure(node, outcome) && help.retryWithAd != null)
             {
                 Ui.Button("ResultRetryButton", panel, "TRY AGAIN\n<size=60%>WATCH AN AD</size>", Ui.Good, help.retryWithAd,
-                    0.06f, 0.08f, 0.49f, 0.30f, 40f);
+                    0.06f, 0.08f, 0.49f, 0.30f, 40f, "movie");
                 Ui.Button("ResultContinueButton", panel, "CONTINUE", Ui.Accent, Continue, 0.51f, 0.08f, 0.94f, 0.30f, 40f);
             }
             else

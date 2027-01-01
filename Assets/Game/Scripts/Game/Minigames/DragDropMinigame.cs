@@ -13,12 +13,11 @@ namespace SevenDawns
     {
         static readonly string[] Names = { "Shelf", "Workbench", "Fridge", "Crate", "Locker", "Table", "Chair", "Pallet" };
 
-        const float ZoneBottom = 0.70f, TapPixels = 24f;
+        const float ZoneBottom = 0.50f, TapPixels = 24f;
 
         class Item
         {
             public RectTransform rect;
-            public Image image;
             public bool placed;
         }
 
@@ -37,9 +36,9 @@ namespace SevenDawns
             area = shell.Area.rect.size;
             var count = Mathf.Clamp(shell.Setting("items", 5), 1, Names.Length);
 
-            var zone = Ui.Panel("DropZone", shell.Area, Ui.Shade, 0f, ZoneBottom, 1f, 1f).rectTransform;
-            zoneLabel = Ui.Label("ZoneText", zone, "", 44, 0.05f, 0.72f, 0.95f, 0.98f, Ui.Accent);
-            zoneLabel.fontStyle = FontStyles.Bold;
+            var zone = Art.Picture("DropZone", shell.Area, "BARRICADE_DOOR_DROP_ZONE", -0.02f, ZoneBottom - 0.02f, 1.02f, 1.02f);
+            zone.preserveAspect = false;
+            zoneLabel = Ui.Heading("ZoneText", zone.transform, "", 44, 0.1f, 0.82f, 0.9f, 0.94f, Ui.Accent);
 
             // The pad sits under the items and takes every touch; the items themselves ignore touches.
             var pad = PointerPad.Cover(shell.Area);
@@ -49,18 +48,15 @@ namespace SevenDawns
 
             // Items start scattered over the lower part, in three loose columns.
             var random = new System.Random(shell.Seed);
-            var size = new Vector2(area.x * 0.28f, area.y * 0.13f);
             var rows = (count + 2) / 3;
+            var size = Vector2.one * Mathf.Min(area.x * 0.32f, area.y * ZoneBottom / rows);
             for (var i = 0; i < count; i++)
             {
-                var image = Ui.Panel("Item_" + Names[i], shell.Area, Ui.Placeholder(Names[i], 0.55f, 0.6f), 0f, 0f, 0f, 0f);
-                var rect = image.rectTransform;
-                rect.sizeDelta = size;
+                var rect = Art.Sized("Item_" + Names[i], shell.Area, "BARRICADE_" + Names[i].ToUpperInvariant(), 0f, 0f, size).rectTransform;
                 rect.anchoredPosition = new Vector2(
-                    area.x * (0.18f + 0.32f * (i % 3)) + (float)(random.NextDouble() - 0.5) * area.x * 0.04f,
-                    area.y * (0.10f + 0.5f * (i / 3) / Mathf.Max(1, rows)) + (float)(random.NextDouble() - 0.5) * area.y * 0.03f);
-                Ui.Label("Name", rect, Names[i], 36, 0.05f, 0.05f, 0.95f, 0.95f).fontStyle = FontStyles.Bold;
-                items.Add(new Item { rect = rect, image = image });
+                    area.x * (0.17f + 0.33f * (i % 3)) + (float)(random.NextDouble() - 0.5) * area.x * 0.04f,
+                    area.y * ZoneBottom * (i / 3 + 0.5f) / rows + (float)(random.NextDouble() - 0.5) * area.y * 0.03f);
+                items.Add(new Item { rect = rect });
             }
             Redraw();
         }
@@ -113,11 +109,11 @@ namespace SevenDawns
             if (item.placed || shell.IsOver) return;
             item.placed = true;
 
-            // Placed items line up along the bottom of the zone, in two rows of four.
+            // Placed items pile up against the door, in two rows of four.
             var slot = Placed++;
-            item.rect.sizeDelta = new Vector2(area.x * 0.23f, area.y * 0.08f);
-            item.rect.anchoredPosition = new Vector2(area.x * (0.125f + 0.25f * (slot % 4)), area.y * (ZoneBottom + 0.05f + 0.09f * (slot / 4)));
-            item.image.color = Ui.Good;
+            item.rect.sizeDelta = Vector2.one * area.x * 0.27f;
+            item.rect.anchoredPosition = new Vector2(area.x * (0.17f + 0.22f * (slot % 4)), area.y * (ZoneBottom + 0.13f + 0.17f * (slot / 4)));
+            Fx.Pop(item.rect);
             Feedback.Hit();
             Redraw();
 

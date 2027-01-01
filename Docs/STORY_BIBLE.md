@@ -1,4 +1,4 @@
-# SEVEN DAWNS (working title): Story Bible
+# LAST HAVEN: Story Bible (working title was Seven Dawns)
 
 **Status: approved on 2026-12-30. All five chapters are built with placeholder art and sound. Where the built game differs from this document, section 9 lists the difference.**
 

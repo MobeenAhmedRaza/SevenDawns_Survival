@@ -14,8 +14,11 @@ namespace SevenDawns
     {
         const float ShortSeconds = 0.22f, LongSeconds = 0.75f, GapSeconds = 0.3f, LeadSeconds = 0.7f;
 
+        static readonly Color Dark = new Color(1f, 1f, 1f, 0.12f);
+
         MinigameShell shell;
-        Image lamp;
+        Image beacon, flash;      // the helicopter that sends the code, and the light of the player's own lamp
+        float flashLeft;
         TextMeshProUGUI status, entered;
         readonly List<bool> code = new List<bool>();   // true = long
         int showing, pressed, missesAllowed;
@@ -42,11 +45,16 @@ namespace SevenDawns
 
             status = Ui.Label("Status", shell.Area, "", 42, 0f, 0.92f, 1f, 1f, Ui.Accent);
             status.fontStyle = FontStyles.Bold;
-            lamp = Ui.Panel("Lamp", shell.Area, Ui.Shade, 0.25f, 0.50f, 0.75f, 0.88f);
-            entered = Ui.Label("Entered", shell.Area, "", 70, 0.05f, 0.38f, 0.95f, 0.48f);
+            beacon = Art.Picture("Helicopter", shell.Area, "SIGNAL_HELICOPTER_LIGHT", 0.1f, 0.60f, 0.9f, 0.94f);
+            var lamp = Art.Picture("Lamp", shell.Area, "SIGNAL_ROOF_LAMP", 0.2f, 0.33f, 0.8f, 0.66f);
+            flash = Art.Picture("Flash", lamp.transform, "SIGNAL_FLASH", 0f, 0f, 1f, 1f);
+            beacon.color = Dark;
+            flash.color = Color.clear;
+            Ui.Box("EnteredBox", shell.Area, Ui.Slate, 0.2f, 0.245f, 0.8f, 0.325f);
+            entered = Ui.Label("Entered", shell.Area, "", 70, 0.05f, 0.245f, 0.95f, 0.325f);
             entered.fontStyle = FontStyles.Bold;
-            Ui.Button("ShortButton", shell.Area, "SHORT", Ui.Columns[0], () => Press(false), 0.04f, 0.06f, 0.48f, 0.32f, 60f);
-            Ui.Button("LongButton", shell.Area, "LONG", Ui.Columns[1], () => Press(true), 0.52f, 0.06f, 0.96f, 0.32f, 60f);
+            Ui.Button("ShortButton", shell.Area, "SHORT", Ui.Columns[0], () => Press(false), 0.02f, 0.02f, 0.49f, 0.235f, 60f);
+            Ui.Button("LongButton", shell.Area, "LONG", Ui.Columns[1], () => Press(true), 0.51f, 0.02f, 0.98f, 0.235f, 60f);
             Show();
         }
 
@@ -61,6 +69,8 @@ namespace SevenDawns
 
         public void Tick(float seconds)
         {
+            flashLeft = Mathf.Max(0f, flashLeft - seconds);
+            flash.color = flashLeft > 0f ? Color.white : Color.clear;
             if (Listening || (timer -= seconds) > 0f) return;
 
             if (lit)
@@ -80,7 +90,7 @@ namespace SevenDawns
                 Listening = true;
                 Redraw();
             }
-            lamp.color = lit ? Ui.Accent : Ui.Shade;
+            beacon.color = lit ? Color.white : Dark;
         }
 
         public MinigameResult TimeUp() => new MinigameResult(false, 0);
@@ -88,6 +98,7 @@ namespace SevenDawns
         public void Press(bool isLong)
         {
             if (shell.IsOver || !Listening) return;
+            flashLeft = isLong ? LongSeconds : ShortSeconds;
 
             if (code[pressed] != isLong)
             {
@@ -110,7 +121,7 @@ namespace SevenDawns
             status.text = Listening ? "YOUR TURN     TRIES LEFT " + Mathf.Max(0, missesAllowed - Misses) : "WATCH THE LIGHT";
             var marks = "";
             for (var i = 0; i < code.Count; i++)
-                marks += i < pressed ? (code[i] ? "<color=#FFD23F>—</color> " : "<color=#FFD23F>•</color> ") : "<color=#4A5266>?</color> ";
+                marks += i < pressed ? (code[i] ? "<color=#FFD23F>—</color> " : "<color=#FFD23F>•</color> ") : "<color=#A9B4CF>?</color> ";
             entered.text = marks;
         }
     }

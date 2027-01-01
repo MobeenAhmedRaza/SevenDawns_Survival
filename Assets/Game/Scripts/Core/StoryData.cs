@@ -184,16 +184,16 @@ namespace SevenDawns
         public string id;
         public string type;
 
-        // Presentation. Art ids are placeholders until real art arrives.
+        // Presentation. Art ids are file names in Assets/Art.
         public string background;
-        public List<string> characters = new List<string>();
+        public List<string> characters = new List<string>();   // see CharacterLook
         public string speaker;
         public string text;
         public List<Line> lines = new List<Line>();   // chat only
         public List<string> fx = new List<string>();  // played on entering: "shake", "flicker", "flash"
         public string sfx;             // a sound played once on entering
         public string vo;              // voice-over clip for the caption
-        public string view;            // "peephole" shows the scene through a door viewer
+        public string view;            // how the screen is drawn: "peephole" (beat), "plan" (choice), "lock" (timing ring)
 
         // Flow. Effects are applied once, on entering the node.
         public List<string> effects = new List<string>();
@@ -240,5 +240,6 @@ namespace SevenDawns
         public List<string> effects = new List<string>();
         public string next;
         public int minScore;           // minigame outcome: the lowest score that earns it
+        public string icon;            // art id of the picture on a choice card; a BG_ id fills the card
     }
 }

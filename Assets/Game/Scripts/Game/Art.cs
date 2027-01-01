@@ -1,27 +1,27 @@
-using System.Collections.Generic;
 using UnityEngine;
 using Image = UnityEngine.UI.Image;
 
 namespace SevenDawns
 {
     /// <summary>
-    /// Finds art by id. A sprite saved as Resources/Art/&lt;id&gt; (for example Art/BG_SHELTER or
-    /// Art/CHR_ELIAS) is used as soon as it exists; until then the game draws a labelled stand-in.
+    /// Draws pictures by id. An id is a file name in Assets/Art (BG_SHELTER, CHR_ELIAS). A picture that
+    /// does not exist is drawn as a flat colour with its id on it, so what is missing is easy to see.
     /// </summary>
     static class Art
     {
-        static readonly Dictionary<string, Sprite> cache = new Dictionary<string, Sprite>();
+        const float BlinkEvery = 3.7f, BlinkSeconds = 0.13f, ArmSwing = 1.3f;
 
-        /// <summary>The sprite for an id, or null if no art has been added for it yet.</summary>
+        static ArtLibrary library;
+
+        /// <summary>The sprite for an id, or null if there is no such picture.</summary>
         public static Sprite Sprite(string id)
         {
             if (string.IsNullOrEmpty(id)) return null;
-            if (!cache.TryGetValue(id, out var sprite))
-                cache[id] = sprite = Resources.Load<Sprite>("Art/" + id);
-            return sprite;
+            if (library == null) library = ArtLibrary.Load();
+            return library == null ? null : library.Find(id);
         }
 
-        /// <summary>The sprite of the first of these ids that has art, or null if none has.</summary>
+        /// <summary>The sprite of the first of these ids that exists, or null if none does.</summary>
         public static Sprite First(params string[] ids)
         {
             foreach (var id in ids)
@@ -32,54 +32,125 @@ namespace SevenDawns
             return null;
         }
 
-        /// <summary>
-        /// A small picture laid over part of a panel (a resource icon, a shop item). Returns null and
-        /// draws nothing when none of the ids has art yet, so the caller keeps its text stand-in.
-        /// </summary>
-        public static Image Icon(Transform parent, float x0, float y0, float x1, float y1, params string[] ids)
+        /// <summary>A picture fitted inside part of its parent, keeping its shape.</summary>
+        public static Image Picture(string name, Transform parent, string id, float x0, float y0, float x1, float y1)
         {
-            var sprite = First(ids);
-            if (sprite == null) return null;
-            var image = Ui.Panel("Icon", parent, Color.white, x0, y0, x1, y1);
-            image.sprite = sprite;
-            image.preserveAspect = true;
+            var image = Ui.Panel(name, parent, Color.white, x0, y0, x1, y1);
+            Show(image, id);
             return image;
         }
 
-        /// <summary>Shows the sprite if there is one and reports whether it did.</summary>
-        public static bool Show(Image image, string id, bool keepShape = true)
+        /// <summary>A picture of a set size in pixels, with its centre at a point of its parent (0 to 1).</summary>
+        public static Image Sized(string name, Transform parent, string id, float x, float y, Vector2 size)
+        {
+            var image = Picture(name, parent, id, x, y, x, y);
+            image.rectTransform.sizeDelta = size;
+            return image;
+        }
+
+        /// <summary>Puts a picture on an image, or the labelled stand-in, and reports whether it was there.</summary>
+        public static bool Show(Image image, string id)
         {
             var sprite = Sprite(id);
             image.sprite = sprite;
-            if (sprite == null) return false;
-            image.color = Color.white;
-            image.preserveAspect = keepShape;
-            return true;
+            image.preserveAspect = true;
+            image.color = sprite != null ? Color.white : Ui.Placeholder(id, 0.5f, 0.45f);
+            if (sprite == null) Ui.Label("MissingArt", image.transform, id, 26, 0.02f, 0.02f, 0.98f, 0.98f);
+            return sprite != null;
+        }
+
+        /// <summary>A picture that fills part of its parent completely; what does not fit is cut off.</summary>
+        public static void Crop(Transform parent, string id, float x0, float y0, float x1, float y1)
+        {
+            var window = Ui.Rect("Window", parent, x0, y0, x1, y1);
+            window.gameObject.AddComponent<UnityEngine.UI.RectMask2D>();
+            Cover(Picture("Picture", window, id, 0f, 0f, 1f, 1f));
+        }
+
+        /// <summary>Makes an image cover its whole parent without changing its shape.</summary>
+        public static void Cover(Image image)
+        {
+            if (!image.TryGetComponent<UnityEngine.UI.AspectRatioFitter>(out var fitter))
+                fitter = image.gameObject.AddComponent<UnityEngine.UI.AspectRatioFitter>();
+            var size = image.sprite != null ? image.sprite.rect.size : new Vector2(9f, 16f);
+            fitter.aspectRatio = size.x / size.y;
+            fitter.aspectMode = UnityEngine.UI.AspectRatioFitter.AspectMode.EnvelopeParent;
+        }
+
+        /// <summary>The round portrait of a party member or a speaker ("nadia", "Maya"), or null if they have none.</summary>
+        public static Image Portrait(Transform parent, string who, float x0, float y0, float x1, float y1)
+        {
+            var id = (who ?? "").ToUpperInvariant() + "_PORTRAIT";
+            return Sprite(id) == null ? null : Picture("Portrait", parent, id, x0, y0, x1, y1);
+        }
+
+        // How tall each one is beside an adult, and how the drawing sits on its canvas.
+        static float HeightOf(CharacterLook who)
+        {
+            if (who.look == "fever") return 0.34f;   // lying down
+            switch (who.art)
+            {
+                case "CHR_JUNO": return 0.78f;
+                case "CHR_MAYA": return 0.70f;
+                case "CHR_BISCUIT": return 0.44f;
+                case "CHR_DEAD": return 0.90f;
+                case "CHR_VICTOR": return 0.97f;
+                case "CHR_NADIA": return 0.96f;
+                default: return 1f;
+            }
         }
 
         /// <summary>
-        /// A standing character: its sprite, or a stand-in figure with a head, a body and eyes.
-        /// Either way it sways gently and, as a stand-in, blinks.
+        /// Someone standing in a scene, with their feet at a point of the parent. They sway and blink.
+        /// A hurt party member is drawn hurt, unless the scene asks for a pose such as running.
         /// </summary>
-        public static RectTransform Character(Transform parent, string id, float x0, float y0, float x1, float y1, float phase)
+        public static void Character(Transform parent, string entry, GameState state, float x, float y, float adultHeight, float phase)
         {
-            var root = Ui.Rect("Character_" + id, parent, x0, y0, x1, y1);
-            var figure = Ui.Panel("Figure", root, Color.clear, 0f, 0f, 1f, 1f);
+            var who = new CharacterLook(entry);
+            var memberId = who.Name == "ELIAS" ? GameState.Player : who.Name.ToLowerInvariant();
+            var member = state.party.Find(m => m.id == memberId);
+            var hurt = member == null || member.health >= 3 ? null : who.Name + (member.health == 2 ? "_WEAK" : "_CRITICAL");
 
-            if (!Show(figure, id))
+            var whole = who.IsPose ? who.PictureId : Sprite(hurt) != null ? hurt : Sprite(who.Name + "_BODY") != null ? null : who.art;
+            var size = whole != null && Sprite(whole) != null ? Sprite(whole).rect.size : new Vector2(600f, 1200f);
+            var height = adultHeight * HeightOf(who);
+
+            var root = Ui.Rect("Character_" + who.art, parent, x, y, x, y);
+            root.pivot = new Vector2(0.5f, 0f);
+            root.sizeDelta = new Vector2(height * size.x / size.y, height);
+            if (whole != null) Picture("Figure", root, whole, 0f, 0f, 1f, 1f);
+            else Puppet(root, who, memberId == GameState.Player && state.HasFlag("scratched"), phase);
+            Fx.Bob(root, 5f, 3.2f, phase);
+        }
+
+        // The cut-out parts share one canvas, so laid on top of each other they make the whole figure.
+        static void Puppet(RectTransform root, CharacterLook who, bool scratched, float phase)
+        {
+            Image Part(string name) => Picture(name, root, who.Name + "_" + name, 0f, 0f, 1f, 1f);
+
+            Part("LEFT_LEG");
+            Part("RIGHT_LEG");
+            var left = Part("LEFT_ARM").rectTransform;
+            var right = Part("RIGHT_ARM").rectTransform;
+            if (scratched) Picture("Scratch", right, who.Name + "_SCRATCH", 0f, 0f, 1f, 1f);
+            Part("BODY");
+            var head = Part(who.look.Length > 0 ? who.look.ToUpperInvariant() : "HEAD");
+            left.pivot = new Vector2(0.67f, 0.70f);    // the shoulders
+            right.pivot = new Vector2(0.33f, 0.70f);
+
+            var open = head.sprite;
+            var shut = who.look.Length > 0 ? open : Sprite(who.Name + "_BLINK") ?? open;
+            var t = phase * 1.7f;
+            Fx.Run(dt =>
             {
-                var colour = Ui.Placeholder(id, 0.6f, 0.6f);
-                Ui.Panel("Body", root, colour, 0.12f, 0f, 0.88f, 0.66f);
-                var head = Ui.Panel("Head", root, Color.Lerp(colour, Color.white, 0.25f), 0.24f, 0.62f, 0.76f, 0.98f).rectTransform;
-                var eyes = Ui.Rect("Eyes", head, 0.18f, 0.42f, 0.82f, 0.62f);
-                Ui.Panel("EyeLeft", eyes, Ui.Navy, 0.08f, 0f, 0.32f, 1f);
-                Ui.Panel("EyeRight", eyes, Ui.Navy, 0.68f, 0f, 0.92f, 1f);
-                Ui.Label("Id", root, id, 28, 0.14f, 0.24f, 0.86f, 0.44f);
-                Fx.Blink(eyes, phase * 1.7f);
-            }
-
-            Fx.Bob(root, 6f, 3.2f, phase);
-            return root;
+                if (head == null) return false;
+                t += dt;
+                head.sprite = t % BlinkEvery < BlinkSeconds ? shut : open;
+                var swing = Mathf.Sin(t * 1.6f) * ArmSwing;
+                left.localRotation = Quaternion.Euler(0f, 0f, swing);
+                right.localRotation = Quaternion.Euler(0f, 0f, -swing);
+                return true;
+            });
         }
     }
 }

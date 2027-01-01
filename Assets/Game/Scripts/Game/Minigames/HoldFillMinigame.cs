@@ -12,14 +12,22 @@ namespace SevenDawns
     /// </summary>
     public class HoldFillMinigame : IMinigame
     {
+        // The straight part of JUGS_CLEAR_JUG, as fractions of its canvas: 0% is the bottom, 100% is under the neck.
+        const float JugLeft = 0.135f, JugRight = 0.68f, JugBottom = 0.08f, JugTop = 0.66f;
+        const float Floor = JugBottom + 0.045f;   // where water starts to show: the jug's round base hides the rest
+        const float SplashSeconds = 0.6f;
+
         MinigameShell shell;
-        RectTransform fill, band;
-        Image fillImage;
+        RectTransform fill, band, stream;
+        Image splash;
+        float splashLeft;
         TextMeshProUGUI status;
         System.Random random;
         int jugsNeeded, spillsAllowed;
         float speed, bandWidth;
         bool holding;
+
+        static readonly Color Water = new Color(0.25f, 0.62f, 0.95f, 0.8f);
 
         public int Jugs { get; private set; }
         public int Spills { get; private set; }
@@ -47,11 +55,22 @@ namespace SevenDawns
 
             status = Ui.Label("Status", shell.Area, "", 42, 0f, 0.92f, 1f, 1f, Ui.Accent);
             status.fontStyle = FontStyles.Bold;
-            var jug = Ui.Panel("Jug", shell.Area, Ui.Shade, 0.3f, 0.14f, 0.7f, 0.90f).rectTransform;
-            band = Ui.Panel("Band", jug, new Color(0.14f, 0.54f, 0.34f, 0.55f), 0f, 0f, 1f, 0f).rectTransform;
-            fillImage = Ui.Panel("Fill", jug, Ui.Columns[0], 0.08f, 0f, 0.92f, 0f);
-            fill = fillImage.rectTransform;
-            Ui.Label("HoldHint", shell.Area, "HOLD, THEN LET GO IN THE GREEN", 40, 0.05f, 0.02f, 0.95f, 0.11f, Ui.Muted);
+
+            // The tap is hung so that its spout is over the neck of the jug.
+            var size = shell.Area.rect.height * 0.57f;
+            var jug = Ui.Rect("Jug", shell.Area, 0.5f, 0.09f, 0.5f, 0.09f);
+            jug.pivot = new Vector2(0.5f, 0.05f);
+            jug.sizeDelta = Vector2.one * size;
+            const float neck = 0.42f, tap = 0.44f;
+            stream = Ui.Panel("Stream", jug, Water, neck - 0.025f, JugBottom, neck + 0.025f, 1f).rectTransform;
+            fill = Ui.Panel("Fill", jug, Water, JugLeft, Floor, JugRight, Floor).rectTransform;
+            Art.Picture("Glass", jug, "JUGS_CLEAR_JUG", 0f, 0f, 1f, 1f);
+            band = Art.Picture("Band", jug, "JUGS_FILL_BAND", 0f, 0f, 1f, 1f).rectTransform;
+            band.GetComponent<Image>().preserveAspect = false;
+            Art.Picture("Tap", jug, "JUGS_ROOF_TANK_TAP", neck - 0.81f * tap, 0.96f, neck + 0.19f * tap, 0.96f + tap);
+            splash = Art.Picture("Splash", jug, "JUGS_SPILL_SPLASH", neck - 0.4f, 0.62f, neck + 0.4f, 1.3f);
+            splash.color = Color.clear;
+            Ui.Label("HoldHint", shell.Area, "HOLD, THEN LET GO IN THE GREEN", 40, 0.05f, 0f, 0.95f, 0.07f);
             NextJug();
         }
 
@@ -62,8 +81,15 @@ namespace SevenDawns
                 Level += speed * seconds;
                 if (Level >= 100f) Spill();
             }
-            fill.anchorMax = new Vector2(0.92f, Mathf.Clamp01(Level / 100f));
+            fill.anchorMax = new Vector2(JugRight, Mathf.Max(Floor, Height(Level)));
+            stream.anchorMin = new Vector2(stream.anchorMin.x, Height(Level));
+            stream.gameObject.SetActive(holding);
+            splashLeft = Mathf.Max(0f, splashLeft - seconds);
+            splash.color = new Color(1f, 1f, 1f, splashLeft / SplashSeconds);
         }
+
+        // How far up the jug's canvas a level is drawn.
+        static float Height(float level) => Mathf.Lerp(JugBottom, JugTop, level / 100f);
 
         public MinigameResult TimeUp() => Result();
 
@@ -102,6 +128,7 @@ namespace SevenDawns
         {
             holding = false;
             Spills++;
+            splashLeft = SplashSeconds;
             Feedback.Miss();
             shell.Flash("Spilled!", Ui.Danger);
             if (Spills > spillsAllowed)
@@ -118,8 +145,11 @@ namespace SevenDawns
         {
             Level = 0f;
             BandLow = 45f + (float)random.NextDouble() * (50f - bandWidth);
-            band.anchorMin = new Vector2(0f, BandLow / 100f);
-            band.anchorMax = new Vector2(1f, BandHigh / 100f);
+            // The band is drawn 57 pixels high on a 512 canvas, centred 55% of the way up it.
+            var height = (Height(BandHigh) - Height(BandLow)) * 512f / 57f;
+            var bottom = (Height(BandHigh) + Height(BandLow)) / 2f - 0.55f * height;
+            band.anchorMin = new Vector2(0f, bottom);
+            band.anchorMax = new Vector2(1f, bottom + height);
             Redraw();
         }
 

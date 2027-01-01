@@ -27,12 +27,12 @@ Every node has an `id` and a `type`. Optional on all types:
 | `next`, `branches` | Where the story goes next (see below) |
 | `fx` | Screen effects on entering: `shake`, `flicker`, `flash` |
 | `sfx`, `vo` | Sound and voice clip ids played on entering |
-| `view` | `peephole` on a `beat` shows the scene through a door viewer. `plan` on a `choice` draws the options as rooms on a floor plan |
+| `view` | `peephole` on a `beat` shows the scene through a door viewer. `plan` on a `choice` draws the options as rooms on a floor plan. `lock` on a `timing_ring` minigame shows a padlock instead of the breaker panel |
 
 | Type | What the player sees | Extra fields |
 |---|---|---|
 | `card` | Chapter title card | `text` (for example "Day 1") |
-| `beat` | Illustration and caption, tap to continue | `text`, `characters` (art ids) |
+| `beat` | Illustration and caption, tap to continue | `text`, `characters` (art ids, each with an optional look: `CHR_JUNO scared`) |
 | `chat` | Message bubbles that arrive one at a time | `speaker` (header), `lines` (`speaker`, `text`, `failed`). Speaker `You` is the player; an empty speaker is a small note; `failed` marks a message as not delivered. With `options`, the options are the replies the player can send |
 | `choice` | 2 or 3 columns | `text`, `options`, and for a timed choice `timer` (seconds) with `defaultOption` |
 | `minigame` | A minigame; its score picks the outcome | `minigame`, `title`, `text` (instruction), `settings`, `options` (outcomes) |
@@ -50,7 +50,7 @@ Every node has an `id` and a `type`. Optional on all types:
 
 ### Option
 
-`id`, `title`, `subtitle`, `tags`, `effects`, `next`. An option with `conditions` that do not hold is
+`id`, `title`, `subtitle`, `tags`, `effects`, `next`, `icon` (art id of the picture on the card). An option with `conditions` that do not hold is
 shown locked, with `lockedReason` as its text.
 
 The cost and reward pills are read from the option's effects (`water +4` shows as "+4 Water"), so
@@ -111,7 +111,7 @@ The setting names each minigame reads are at the top of its script in
 | `drag_drop` | Drags each item to the zone | 1 everything placed, 0 time ran out |
 | `hotspot` | Searches the places that glint | Percent of the things found |
 | `wires` | Joins each wire to its pair | 1 or 0 |
-| `whack` | Hits each hand before it gets in | 1 or 0 |
+| `whack` | Hits each hand before it gets in (always a 3 by 3 vent) | 1 or 0 |
 | `rapid_tap` | Taps fast to fill a bar | 1 or 0 |
 | `hold_fill` | Holds to pour, lets go in the band | Percent of the jugs filled |
 | `light_code` | Watches a code of short and long flashes, then sends it back | 1 or 0 |
@@ -175,26 +175,30 @@ than 45% or more than 65% of runs.
 
 ## Art and sound
 
-A file placed in `Assets/Game/Resources/Art/` or `Assets/Game/Resources/Audio/` with the id as its name
-(`BG_SHELTER.png`, `CHR_JUNO.png`, `MUS_DREAD.ogg`, `SFX_ALARM.wav`) replaces the stand-in. Nothing else
-needs to change. Until a picture exists the screen shows a flat colour with the id on it, and
-characters are drawn as simple puppets.
+Pictures live anywhere under `Assets/Art`, and the file name is the id (`BG_SHELTER.png`, `JUNO_SCARED.png`).
+When a picture is added, moved or removed the Editor sets its import settings and rebuilds
+`Assets/Game/Resources/ArtLibrary.asset`, the list the game reads. `Seven Dawns > Refresh Art` does it by hand.
+Names must be unique, except in `UI Pack`, where the id is `folder/file` (`Game Icons/home`) and only the
+pieces listed in `ArtLibrary.UiPieces` are taken. A picture that does not exist shows as a flat colour with
+its id, and `Seven Dawns > Check Story Data` lists it.
 
-Pictures must be imported as sprites (Texture Type "Sprite (2D and UI)", Sprite Mode "Single"). The
-ids the game looks for:
+| File | Where it shows |
+|---|---|
+| `BG_<NAME>` | Scene background, cropped to fill the screen. `BG_TITLE`, if added, replaces the roof on the title screen |
+| `CHR_<NAME>` | Standing character in a scene |
+| `<NAME>_<LOOK>` | The same character with another face or pose (`ELIAS_SCARED`, `ELIAS_RUN`) |
+| `<NAME>_WEAK`, `<NAME>_CRITICAL` | Drawn by itself when that person's health is low |
+| `<NAME>_PORTRAIT` | Status bar, chat, rations, chapter end |
+| `END_01` to `END_07` | Ending screen and gallery |
+| `ICON_<NAME>`, `TILE_<NAME>`, `SHOP_<ID>` | Supplies, matching tiles, shop rows |
+| `SEARCH_`, `VENT_`, `JUGS_`, `SIGNAL_`, `RADIO_`, `GENERATOR_`, `MATCH_` and the rest of `Mini Games` | Minigames; each script names its own |
 
-| File | Where it shows | Until it exists |
-|---|---|---|
-| `BG_<NAME>` | Scene background, stretched to the whole screen | Flat colour with the id |
-| `CHR_<NAME>` | Standing character in a scene | Puppet with the id |
-| `END_01` to `END_07` | Picture on the ending screen | Flat colour with the id |
-| `ICON_WATER`, `ICON_FOOD`, `ICON_BATTERIES`, `ICON_MEDICINE`, `ICON_HOPE`, `ICON_NOISE` | Resource chips in the status bar | Short name (WATER, FOOD, BATT, MEDS, HOPE, NOISE) |
-| `ICON_CLOCK` | Beside the day and hour in the status bar | Nothing |
-| `ICON_TOKEN` | Beside the token count on the title screen and in the shop | Nothing |
-| `TILE_<NAME>` for `WATER`, `FOOD`, `BATTERIES`, `MEDICINE`, `TORCH`, `SODA` | Tiles of the matching minigame, drawn on the tile's colour | `ICON_<NAME>` if that exists, otherwise a letter |
-| `SHOP_<ID>` for the ids in `shop.json` (`SHOP_WATER`, `SHOP_QUIET`) | Left of the item's row in the shop | `ICON_<ID>` if that exists, otherwise nothing |
+In `characters`, `"CHR_ELIAS"` is the plain figure and `"CHR_ELIAS scared"` gives it a look.
 
-Other minigame art (panels, furniture, wires, hands) and the interface kit are not loaded from files yet.
+Sound goes in `Assets/Game/Resources/Audio/` with the id as its name (`MUS_DREAD.ogg`, `SFX_ALARM.wav`).
+Until a file exists a made-up tone plays.
+
+What is still missing is in [ART_MISSING.md](ART_MISSING.md).
 
 ## Translation
 

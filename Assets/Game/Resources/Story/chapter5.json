@@ -8,6 +8,7 @@
     {
       "id": "c5_card",
       "type": "card",
+      "background": "BG_STAIRS",
       "text": "Day 7",
       "effects": ["time 4", "music MUS_CHASE", "ambience AMB_SHELTER"],
       "next": "c5_break"
@@ -16,7 +17,7 @@
       "id": "c5_break",
       "type": "beat",
       "background": "BG_SHELTER_DARK",
-      "characters": ["CHR_ELIAS", "CHR_DEAD"],
+      "characters": ["CHR_ELIAS scared", "CHR_DEAD"],
       "text": "The barricade !!splinters!!. There is only one way left: **up**.",
       "fx": ["shake"],
       "sfx": "SFX_ALARM",
@@ -30,6 +31,7 @@
       "options": [
         {
           "id": "stairs",
+          "icon": "BG_STAIRS",
           "title": "Stairwell",
           "subtitle": "Fast. The roof door is locked.",
           "tags": ["Needs the key"],
@@ -37,6 +39,7 @@
         },
         {
           "id": "escape",
+          "icon": "BG_FIRE_ESCAPE",
           "title": "Fire escape",
           "subtitle": "Outside. A hard climb for the weak.",
           "tags": ["Critical stay behind"],
@@ -44,6 +47,7 @@
         },
         {
           "id": "shaft",
+          "icon": "BG_LIFT_SHAFT",
           "title": "Lift shaft",
           "subtitle": "The electrician's way.",
           "tags": ["Wants a battery"],
@@ -56,7 +60,7 @@
       "id": "c5_stairs",
       "type": "beat",
       "background": "BG_STAIRS",
-      "characters": ["CHR_ELIAS"],
+      "characters": ["CHR_ELIAS run"],
       "text": "You take the stairs two at a time.",
       "branches": [
         { "conditions": ["flag has_roof_key"], "next": "c5_stairs_key" }
@@ -67,7 +71,7 @@
       "id": "c5_stairs_key",
       "type": "beat",
       "background": "BG_STAIRS",
-      "characters": ["CHR_ELIAS"],
+      "characters": ["CHR_ELIAS relieved"],
       "text": "The **key** turns first time.",
       "next": "c5_stairs_check"
     },
@@ -94,7 +98,7 @@
       "id": "c5_stairs_scratch",
       "type": "beat",
       "background": "BG_STAIRS",
-      "characters": ["CHR_ELIAS", "CHR_DEAD"],
+      "characters": ["CHR_ELIAS scared", "CHR_DEAD"],
       "text": "On the sixth landing a hand comes through the banister. A thin !!red line!!.",
       "fx": ["flash"],
       "effects": ["flag scratched"],
@@ -201,7 +205,7 @@
       "id": "c5_shaft_scratch",
       "type": "beat",
       "background": "BG_LIFT_SHAFT",
-      "characters": ["CHR_ELIAS", "CHR_DEAD"],
+      "characters": ["CHR_ELIAS scared", "CHR_DEAD"],
       "text": "Halfway up, something in the dark climbs **with** you. A thin !!red line!!.",
       "fx": ["flash"],
       "effects": ["flag scratched"],
@@ -212,7 +216,7 @@
       "id": "c5_roof",
       "type": "beat",
       "background": "BG_ROOF",
-      "characters": ["CHR_ELIAS"],
+      "characters": ["CHR_ELIAS back"],
       "text": "The roof. Grey sky. Far off, a sound like a **heartbeat**: rotors.",
       "effects": ["time 5", "music MUS_DREAD", "ambience AMB_ROOF"],
       "branches": [
@@ -224,7 +228,7 @@
       "id": "c5_seats_news",
       "type": "beat",
       "background": "BG_ROOF",
-      "characters": ["CHR_ELIAS"],
+      "characters": ["CHR_ELIAS sad"],
       "text": "A loudhailer, tiny with distance: \"Kestrel House. We have **three seats**. Three.\"",
       "next": "c5_scratch_check"
     },
@@ -244,6 +248,7 @@
       "options": [
         {
           "id": "cure",
+          "icon": "SHOP_MEDICINE",
           "title": "Use it",
           "subtitle": "You are going home.",
           "tags": ["Cured"],
@@ -252,6 +257,7 @@
         },
         {
           "id": "keep",
+          "icon": "SEARCH_SACK",
           "title": "Keep it for them",
           "subtitle": "They will need it more.",
           "next": "c5_signal"
@@ -272,7 +278,7 @@
       "id": "c5_no_signal",
       "type": "beat",
       "background": "BG_ROOF",
-      "characters": ["CHR_ELIAS"],
+      "characters": ["CHR_ELIAS scared"],
       "text": "No battery. No flare. No lights. You wave your arms at a sky that !!cannot see!! you.",
       "next": "c5_ending"
     },
@@ -333,7 +339,7 @@
       "id": "c5_unseen",
       "type": "beat",
       "background": "BG_ROOF",
-      "characters": ["CHR_ELIAS"],
+      "characters": ["CHR_ELIAS sad"],
       "text": "The helicopter banks away. The code was !!wrong!!.",
       "next": "c5_ending"
     },
@@ -341,7 +347,7 @@
       "id": "c5_seen",
       "type": "beat",
       "background": "BG_ROOF",
-      "characters": ["CHR_ELIAS"],
+      "characters": ["CHR_ELIAS relieved"],
       "text": "The helicopter turns. It has **seen** you.",
       "fx": ["flash"],
       "effects": ["time 6", "music MUS_SHELTER"],
@@ -377,6 +383,7 @@
       "options": [
         {
           "id": "victor",
+          "icon": "VICTOR_PORTRAIT",
           "title": "Victor stays",
           "subtitle": "He has had his years.",
           "effects": ["leave victor", "flag left_someone"],
@@ -384,6 +391,7 @@
         },
         {
           "id": "nadia",
+          "icon": "NADIA_PORTRAIT",
           "title": "Nadia stays",
           "subtitle": "She can look after herself.",
           "effects": ["leave nadia", "flag left_someone"],
@@ -391,6 +399,7 @@
         },
         {
           "id": "you",
+          "icon": "ELIAS_PORTRAIT",
           "title": "You stay",
           "subtitle": "Somebody has to hold the light.",
           "effects": ["flag stayed_behind"],
@@ -402,7 +411,7 @@
       "id": "c5_board",
       "type": "beat",
       "background": "BG_ROOF",
-      "characters": ["CHR_ELIAS"],
+      "characters": ["CHR_ELIAS relieved"],
       "text": "Hands pull you in. The roof drops away beneath your boots.",
       "next": "c5_ending"
     },

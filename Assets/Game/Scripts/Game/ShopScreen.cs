@@ -39,9 +39,10 @@ namespace SevenDawns
             var profile = ProfileStore.Current;
             var state = run();
             var panel = Ui.Panel("ShopPanel", root, new Color(0.04f, 0.06f, 0.11f, 1f), 0f, 0f, 1f, 1f, blocksTaps: true).rectTransform;
-            Ui.Label("Header", panel, "SUPPLY DROP", 80, 0.05f, 0.905f, 0.95f, 0.965f, Ui.Accent).fontStyle = FontStyles.Bold;
-            Ui.Label("Tokens", panel, Loc.T("TOKENS  {0}", profile.tokens), 48, 0.05f, 0.86f, 0.95f, 0.90f).fontStyle = FontStyles.Bold;
-            Art.Icon(panel, 0.28f, 0.862f, 0.34f, 0.898f, "ICON_TOKEN");
+            Ui.Heading("Header", panel, "SUPPLY DROP", 80, 0.05f, 0.905f, 0.95f, 0.965f, Ui.Accent);
+            var purse = Ui.Box("Purse", panel, Ui.Shade, 0.27f, 0.857f, 0.73f, 0.903f, corners: 1.5f).rectTransform;
+            Art.Picture("Coin", purse, "ICON_TOKEN", 0.04f, 0.06f, 0.22f, 0.94f);
+            Ui.Heading("Tokens", purse, Loc.T("TOKENS  {0}", profile.tokens), 42, 0.24f, 0.05f, 0.96f, 0.95f, Ui.Accent);
 
             if (state == null || !string.IsNullOrEmpty(state.failure) || !string.IsNullOrEmpty(state.endingId))
             {
@@ -54,11 +55,10 @@ namespace SevenDawns
                 foreach (var item in catalog.items)
                 {
                     var bought = item;
-                    var row = Ui.Panel("Item_" + item.id, panel, Ui.Slate, 0.05f, top - 0.068f, 0.95f, top).rectTransform;
-                    // SHOP_<ID> is the item's own picture; until it exists the resource icon stands in, then nothing.
-                    var id = item.id.ToUpperInvariant();
-                    var left = Art.Icon(row, 0.015f, 0.08f, 0.135f, 0.92f, "SHOP_" + id, "ICON_" + id) != null ? 0.15f : 0.03f;
-                    Ui.Label("Title", row, item.title, 40, left, 0.50f, 0.62f, 0.95f, null, TextAlignmentOptions.Left).fontStyle = FontStyles.Bold;
+                    var row = Ui.Box("Item_" + item.id, panel, Ui.Slate, 0.05f, top - 0.068f, 0.95f, top).rectTransform;
+                    const float left = 0.16f;
+                    Art.Picture("Picture", row, "SHOP_" + item.id.ToUpperInvariant(), 0.015f, 0.04f, 0.145f, 0.96f);
+                    Ui.Heading("Title", row, item.title, 40, left, 0.50f, 0.62f, 0.95f, null, TextAlignmentOptions.Left);
                     Ui.Label("Effect", row, string.Join(", ", StoryText.Tags(null, item.effects)) + "   " + Loc.T(item.text), 28,
                         left, 0.06f, 0.62f, 0.50f, Ui.Muted, TextAlignmentOptions.Left);
 
@@ -92,7 +92,7 @@ namespace SevenDawns
                         ProfileStore.Save();
                     }
                     Build(watched ? Loc.T("+{0} tokens.", reward) : Loc.T("No reward: the ad was closed early."));
-                }), 0.05f, 0.33f, 0.95f, 0.40f, 40f).interactable = adReady;
+                }), 0.05f, 0.33f, 0.95f, 0.40f, 40f, "movie").interactable = adReady;
 
             var x = 0.05f;
             foreach (var product in Products.All)

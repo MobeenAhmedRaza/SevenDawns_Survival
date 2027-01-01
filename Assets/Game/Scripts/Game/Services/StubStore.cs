@@ -39,7 +39,7 @@ namespace SevenDawns
 
             Ui.Clear(layer);
             Ui.Panel("StoreDim", layer, new Color(0f, 0f, 0f, 0.8f), 0f, 0f, 1f, 1f, blocksTaps: true);
-            var panel = Ui.Panel("StorePanel", layer, Ui.Navy, 0.08f, 0.32f, 0.92f, 0.68f).rectTransform;
+            var panel = Ui.Box("StorePanel", layer, Ui.Navy, 0.08f, 0.32f, 0.92f, 0.68f).rectTransform;
             Ui.Label("StoreHeader", panel, "TEST PURCHASE", 60, 0.05f, 0.78f, 0.95f, 0.94f, Ui.Accent).fontStyle = FontStyles.Bold;
             Ui.Label("StoreProduct", panel, product.title + "     " + product.price, 50, 0.05f, 0.60f, 0.95f, 0.76f);
             Ui.Label("StoreNote", panel, "No money is taken. The store's own purchase sheet appears here once a store account is connected.",

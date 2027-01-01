@@ -15,24 +15,25 @@ namespace SevenDawns
 
         class Chip
         {
-            public string stat, label;
+            public string stat;
             public bool upIsGood;
-            public Image panel, icon;      // icon is null until ICON_<STAT> art exists
+            public Image panel, icon;
             public TextMeshProUGUI name, value;
             public float shown, pulse, delta;
             public int target;
             public Color flash;
         }
 
-        static readonly (string stat, string label, bool upIsGood)[] Layout =
+        static readonly (string stat, bool upIsGood)[] Layout =
         {
-            ("water", "WATER", true), ("food", "FOOD", true), ("batteries", "BATT", true),
-            ("medicine", "MEDS", true), ("hope", "HOPE", true), ("noise", "NOISE", false),
+            ("water", true), ("food", true), ("batteries", true),
+            ("medicine", true), ("hope", true), ("noise", false),
         };
 
         readonly GameObject root;
         readonly List<Chip> chips = new List<Chip>();
-        readonly TextMeshProUGUI clock, countdown, status, party, toastText;
+        readonly TextMeshProUGUI clock, countdown, status, toastText;
+        readonly RectTransform party;
         readonly Image statusPanel, toastPanel;
 
         List<string> lastParty;
@@ -46,35 +47,32 @@ namespace SevenDawns
             root = rect.gameObject;
 
             var bar = Ui.Panel("HudBar", rect, Ui.Slate, 0f, 0.92f, 1f, 1f).rectTransform;
-            var clockPanel = Ui.Panel("Clock", bar, Ui.Shade, 0.02f, 0.54f, 0.62f, 0.95f).rectTransform;
-            var clockIcon = Art.Icon(clockPanel, 0.015f, 0.12f, 0.085f, 0.88f, "ICON_CLOCK");
-            clock = Ui.Label("ClockText", clockPanel, "", 34, clockIcon != null ? 0.10f : 0.03f, 0.05f, 0.52f, 0.95f, null,
-                TextAlignmentOptions.Left);
-            clock.fontStyle = FontStyles.Bold;
-            countdown = Ui.Label("Countdown", clockPanel, "", 30, 0.52f, 0.05f, 0.97f, 0.95f, Ui.Accent, TextAlignmentOptions.Right);
+            var clockPanel = Ui.Box("Clock", bar, Ui.Shade, 0.02f, 0.53f, 0.62f, 0.96f, corners: 2f).rectTransform;
+            Art.Picture("ClockIcon", clockPanel, "ICON_CLOCK", 0.015f, 0.06f, 0.105f, 0.94f);
+            clock = Ui.Heading("ClockText", clockPanel, "", 30, 0.12f, 0.05f, 0.48f, 0.95f, null, TextAlignmentOptions.Left);
+            // The display font draws 5 and S alike, so the time left is in the plain one.
+            countdown = Ui.Label("Countdown", clockPanel, "", 30, 0.50f, 0.05f, 0.97f, 0.95f, Ui.Accent, TextAlignmentOptions.Right);
 
-            statusPanel = Ui.Panel("Status", bar, Ui.Good, 0.64f, 0.54f, 0.98f, 0.95f);
-            status = Ui.Label("StatusText", statusPanel.transform, "", 30, 0.04f, 0.05f, 0.96f, 0.95f);
-            status.fontStyle = FontStyles.Bold;
+            statusPanel = Ui.Box("Status", bar, Ui.Good, 0.64f, 0.53f, 0.98f, 0.96f, corners: 2f);
+            status = Ui.Heading("StatusText", statusPanel.transform, "", 28, 0.04f, 0.05f, 0.96f, 0.95f);
 
             const float width = 0.15f, gap = 0.012f;
             for (var i = 0; i < Layout.Length; i++)
             {
                 var x = 0.02f + i * (width + gap);
-                var chip = new Chip { stat = Layout[i].stat, label = Layout[i].label, upIsGood = Layout[i].upIsGood };
-                chip.panel = Ui.Panel("Chip_" + chip.stat, bar, Ui.Shade, x, 0.06f, x + width, 0.48f);
-                chip.icon = Art.Icon(chip.panel.transform, 0.05f, 0.1f, 0.45f, 0.9f, "ICON_" + chip.stat.ToUpperInvariant());
-                chip.name = Ui.Label("Name", chip.panel.transform, chip.label, 24, 0.06f, 0.1f, 0.60f, 0.9f, Ui.Muted,
+                var chip = new Chip { stat = Layout[i].stat, upIsGood = Layout[i].upIsGood };
+                chip.panel = Ui.Box("Chip_" + chip.stat, bar, Ui.Shade, x, 0.04f, x + width, 0.49f, corners: 2f);
+                chip.icon = Art.Picture("Icon", chip.panel.transform, "ICON_" + chip.stat.ToUpperInvariant(), 0.05f, 0.06f, 0.5f, 0.94f);
+                chip.name = Ui.Label("Name", chip.panel.transform, "", 30, 0.06f, 0.1f, 0.50f, 0.9f, Ui.Muted,
                     TextAlignmentOptions.Left);
-                chip.value = Ui.Label("Value", chip.panel.transform, "0", 38, 0.50f, 0.05f, 0.94f, 0.95f, null,
+                chip.value = Ui.Heading("Value", chip.panel.transform, "0", 38, 0.50f, 0.05f, 0.94f, 0.95f, null,
                     TextAlignmentOptions.Right);
-                chip.value.fontStyle = FontStyles.Bold;
                 chips.Add(chip);
             }
 
-            party = Ui.Label("Party", rect, "", 28, 0.03f, 0.893f, 0.45f, 0.918f, null, TextAlignmentOptions.Left);
+            party = Ui.Rect("Party", rect, 0.02f, 0.884f, 0.45f, 0.918f);
 
-            toastPanel = Ui.Panel("Toast", rect, new Color(0f, 0f, 0f, 0.8f), 0.15f, 0.855f, 0.85f, 0.89f);
+            toastPanel = Ui.Box("Toast", rect, new Color(0f, 0f, 0f, 0.8f), 0.12f, 0.84f, 0.88f, 0.88f, corners: 1.5f);
             toastText = Ui.Label("ToastText", toastPanel.transform, "", 30, 0.03f, 0.05f, 0.97f, 0.95f);
             toastPanel.gameObject.SetActive(false);
         }
@@ -109,7 +107,7 @@ namespace SevenDawns
                     chip.flash = change > 0 == chip.upIsGood ? Ui.Good : Ui.Danger;
                     chip.name.text = (change > 0 ? "+" : "") + change;
                     chip.name.color = Color.white;
-                    if (chip.icon != null) chip.icon.enabled = false;   // the change takes the icon's place for a moment
+                    chip.icon.enabled = false;
                 }
                 else if (!animate)
                 {
@@ -137,23 +135,22 @@ namespace SevenDawns
 
         void ShowParty(bool announce)
         {
-            var names = new List<string>();
             var ids = new List<string>();
-            foreach (var member in state.party)
+            Ui.Clear(party);
+            const float width = 0.17f;
+            for (var i = 0; i < state.party.Count; i++)
             {
+                var member = state.party[i];
                 ids.Add(member.id);
-                var name = Screens.MemberName(state, member.id);
-                var colour = member.id == GameState.Dog || member.health >= 3 ? "#FFFFFF"
-                    : member.health == 2 ? StoryText.HighlightColor : StoryText.DangerColor;
-                // The scratch is marked with a word as well as a colour.
-                if (member.id == GameState.Player && state.HasFlag("scratched"))
-                {
-                    name += " (scratched)";
-                    colour = StoryText.DangerColor;
-                }
-                names.Add("<color=" + colour + ">" + name + "</color>");
+                var spot = Ui.Rect("Member_" + member.id, party, i * (width + 0.02f), 0f, i * (width + 0.02f) + width, 1f);
+                Art.Portrait(spot, member.id == GameState.Player ? "Elias" : member.id, 0f, 0f, 1f, 1f);
+
+                // Anyone hurt gets a warning sign: yellow for weak, red for critical or scratched.
+                var scratched = member.id == GameState.Player && state.HasFlag("scratched");
+                if (member.id == GameState.Dog || member.health >= 3 && !scratched) continue;
+                Ui.Panel("BadgeBack", spot, Ui.Navy, 0.55f, -0.08f, 1.05f, 0.5f);
+                Ui.Icon(spot, "warning", scratched || member.health < 2 ? Ui.Danger : Ui.Accent, 0.55f, -0.08f, 1.05f, 0.5f);
             }
-            party.text = string.Join("   ", names);
 
             if (announce && lastParty != null)
             {
@@ -213,12 +210,11 @@ namespace SevenDawns
             }
         }
 
-        // A chip at rest shows its icon, or its short name while there is no icon art.
+        // A chip at rest shows its icon; the change in its number takes that place for a moment.
         static void ShowName(Chip chip)
         {
-            chip.name.text = chip.icon != null ? "" : chip.label;
-            chip.name.color = Ui.Muted;
-            if (chip.icon != null) chip.icon.enabled = true;
+            chip.name.text = "";
+            chip.icon.enabled = true;
         }
 
         // Low supplies and hope, and high noise, are shown in a warning colour that pulses.

@@ -17,6 +17,7 @@
     {
       "id": "c3_card",
       "type": "card",
+      "background": "BG_DOOR",
       "text": "Days 3 and 4",
       "effects": ["music MUS_DREAD", "ambience AMB_SHELTER"],
       "next": "c3_knock"
@@ -25,7 +26,7 @@
       "id": "c3_knock",
       "type": "beat",
       "background": "BG_DOOR",
-      "characters": ["CHR_ELIAS"],
+      "characters": ["CHR_ELIAS scared"],
       "text": "The knocking does not stop. \"Please. I'm **not** bitten.\"",
       "fx": ["shake"],
       "next": "c3_peep"
@@ -35,7 +36,7 @@
       "type": "beat",
       "background": "BG_STAIRS",
       "view": "peephole",
-      "characters": ["CHR_NADIA"],
+      "characters": ["CHR_NADIA scared"],
       "text": "Through the viewer: a woman in a paramedic's jacket. Her sleeve is !!red!! to the elbow.",
       "next": "c3_nadia"
     },
@@ -82,7 +83,7 @@
       "id": "c3_nadia_boiler",
       "type": "beat",
       "background": "BG_BOILER",
-      "characters": ["CHR_NADIA"],
+      "characters": ["CHR_NADIA sad"],
       "text": "You slide food under the boiler room door and turn the key. She says **thank you** anyway.",
       "next": "c3_after_nadia"
     },
@@ -90,7 +91,7 @@
       "id": "c3_nadia_gone",
       "type": "beat",
       "background": "BG_DOOR",
-      "characters": ["CHR_ELIAS"],
+      "characters": ["CHR_ELIAS sad"],
       "text": "\"I understand,\" she says. Her footsteps go up the stairs, slowly.",
       "next": "c3_after_nadia"
     },
@@ -114,6 +115,7 @@
       "options": [
         {
           "id": "take",
+          "icon": "JUNO_PORTRAIT",
           "title": "Let her in",
           "subtitle": "One more mouth.",
           "effects": ["flag has_juno", "join juno", "unflag fed_juno"],
@@ -121,6 +123,7 @@
         },
         {
           "id": "no",
+          "icon": "Game Icons/locked",
           "title": "Not this time",
           "subtitle": "You fed her once.",
           "effects": ["hope -2", "flag left_juno", "unflag fed_juno"],
@@ -132,7 +135,7 @@
       "id": "c3_juno_in",
       "type": "beat",
       "background": "BG_SHELTER",
-      "characters": ["CHR_ELIAS", "CHR_JUNO"],
+      "characters": ["CHR_ELIAS", "CHR_JUNO relieved"],
       "text": "Her name is **Juno**. She walks straight to the warmest corner, as if she picked it days ago.",
       "next": "c3_radio_dead"
     },
@@ -145,6 +148,7 @@
       "options": [
         {
           "id": "repair",
+          "icon": "RADIO_OPEN_RADIO_PANEL",
           "title": "Repair it",
           "subtitle": "You are an electrician.",
           "conditions": ["batteries >= 1"],
@@ -154,6 +158,7 @@
         },
         {
           "id": "leave",
+          "icon": "ICON_BATTERIES",
           "title": "Leave it",
           "subtitle": "Save the battery.",
           "next": "c3_victor_knock"
@@ -189,7 +194,7 @@
       "id": "c3_radio_bad",
       "type": "beat",
       "background": "BG_SHELTER",
-      "characters": ["CHR_ELIAS"],
+      "characters": ["CHR_ELIAS sad"],
       "text": "A pop, a smell of burning. The radio is **scrap** now.",
       "fx": ["flash"],
       "next": "c3_victor_knock"
@@ -256,7 +261,7 @@
       "id": "c3_victor_out",
       "type": "beat",
       "background": "BG_DOOR",
-      "characters": ["CHR_ELIAS"],
+      "characters": ["CHR_ELIAS scared"],
       "text": "He !!shouts!! through the door for a full minute. Every dead thing on the street hears him.",
       "fx": ["shake"],
       "next": "c3_evening3"
@@ -301,7 +306,7 @@
       "id": "c3_nadia_out",
       "type": "beat",
       "background": "BG_BOILER",
-      "characters": ["CHR_ELIAS", "CHR_NADIA"],
+      "characters": ["CHR_ELIAS", "CHR_NADIA relieved"],
       "text": "You unlock the boiler room. Nadia is sitting up, awake, her arm clean. \"Told you,\" she says. \"**Glass**.\"",
       "effects": ["unflag nadia_locked"],
       "next": "c3_generator"
@@ -315,6 +320,7 @@
       "options": [
         {
           "id": "run",
+          "icon": "GENERATOR_PETROL_GENERATOR_PANEL",
           "title": "Run it",
           "subtitle": "Charge everything. Light the roof.",
           "tags": ["+3 Batteries", "+3 Noise"],
@@ -322,6 +328,7 @@
         },
         {
           "id": "dark",
+          "icon": "SHOP_QUIET",
           "title": "Sit in the dark",
           "subtitle": "Stay hidden.",
           "effects": ["hope -1", "noise -1"],
@@ -346,7 +353,7 @@
       "id": "c3_gen_ok",
       "type": "beat",
       "background": "BG_BOILER",
-      "characters": ["CHR_ELIAS"],
+      "characters": ["CHR_ELIAS relieved"],
       "text": "The generator !!roars!!. Every battery you own drinks. Up on the roof, the old **floodlights** glow.",
       "fx": ["flash", "shake"],
       "next": "c3_evening4"
@@ -355,7 +362,7 @@
       "id": "c3_gen_bad",
       "type": "beat",
       "background": "BG_BOILER",
-      "characters": ["CHR_ELIAS"],
+      "characters": ["CHR_ELIAS sad"],
       "text": "The cord snaps back and skins your knuckles. The engine coughs and **dies**.",
       "next": "c3_evening4"
     },
@@ -363,7 +370,7 @@
       "id": "c3_dark",
       "type": "beat",
       "background": "BG_SHELTER_DARK",
-      "characters": ["CHR_ELIAS"],
+      "characters": ["CHR_ELIAS scared"],
       "text": "You sit in the dark and count breaths. Nobody speaks.",
       "next": "c3_evening4"
     },

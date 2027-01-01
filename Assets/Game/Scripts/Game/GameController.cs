@@ -23,7 +23,6 @@ namespace SevenDawns
         int earned;             // tokens the node on screen has just paid
         MinigameShell shell;
         Image background, dim, flash;
-        TextMeshProUGUI backgroundLabel;
         Hud hud;
         DebugMenu debug;
         Menu menu;
@@ -116,19 +115,16 @@ namespace SevenDawns
 
             var canvas = canvasObject.transform;
             Ui.Panel("Backdrop", canvas, Ui.Navy, 0f, 0f, 1f, 1f);
-            safe = Ui.Rect("SafeArea", canvas, 0f, 0f, 1f, 1f);
-
-            background = Ui.Panel("Background", safe, Ui.Navy, 0f, 0f, 1f, 1f);
-            // Bottom corner, clear of every panel, so a tester can always read which art is missing.
-            backgroundLabel = Ui.Label("BackgroundId", background.transform, "", 28, 0.03f, 0.01f, 0.97f, 0.035f,
-                new Color(1f, 1f, 1f, 0.6f), TextAlignmentOptions.Left);
+            // The scene fills the whole screen, behind a notch too; the interface keeps to the safe area.
+            background = Ui.Panel("Background", canvas, Ui.Navy, 0f, 0f, 1f, 1f);
             // Sits over the art and under the interface: darkens for a flicker, whitens for a flash.
-            dim = Ui.Panel("Dim", safe, new Color(0f, 0f, 0f, 0f), 0f, 0f, 1f, 1f);
+            dim = Ui.Panel("Dim", canvas, new Color(0f, 0f, 0f, 0f), 0f, 0f, 1f, 1f);
+            safe = Ui.Rect("SafeArea", canvas, 0f, 0f, 1f, 1f);
             content = Ui.Rect("Content", safe, 0f, 0f, 1f, 1f);
             flash = Ui.Panel("Flash", safe, new Color(1f, 1f, 1f, 0f), 0f, 0f, 1f, 1f);
             hud = new Hud(safe);
-            Ui.Button("ShopHudButton", hud.Root, "SHOP", Ui.SlateLight, () => shop.Open(), 0.46f, 0.893f, 0.60f, 0.918f, 26f);
-            Ui.Button("MenuButton", hud.Root, "MENU", Ui.SlateLight, () => menu.Open(), 0.62f, 0.893f, 0.78f, 0.918f, 26f);
+            Ui.Button("ShopHudButton", hud.Root, "SHOP", Ui.SlateLight, () => shop.Open(), 0.46f, 0.886f, 0.62f, 0.916f, 26f, "shoppingCart");
+            Ui.Button("MenuButton", hud.Root, "MENU", Ui.SlateLight, () => menu.Open(), 0.63f, 0.886f, 0.79f, 0.916f, 26f, "pause");
             overlay = Ui.Rect("Overlay", safe, 0f, 0f, 1f, 1f);
             shop = new ShopScreen(overlay, () => hud.Visible ? Runner.State : null, OnShopChanged);
             menu = new Menu(Ui.Rect("MenuOverlay", safe, 0f, 0f, 1f, 1f), () => Runner.Current != null && hud.Visible, OnSettingsChanged, ShowTitle);
@@ -139,7 +135,7 @@ namespace SevenDawns
 
             // Editor and development builds only. The overlay is created last so it covers everything.
             if (Debug.isDebugBuild)
-                Ui.Button("DebugButton", safe, "DEBUG", Ui.SlateLight, () => debug.Open(), 0.80f, 0.893f, 0.98f, 0.918f, 26f);
+                Ui.Button("DebugButton", safe, "DEBUG", Ui.SlateLight, () => debug.Open(), 0.80f, 0.886f, 0.98f, 0.916f, 26f);
             debug = new DebugMenu(Ui.Rect("DebugOverlay", safe, 0f, 0f, 1f, 1f), () => Runner, Refresh, ShowTitle);
         }
 
@@ -162,7 +158,7 @@ namespace SevenDawns
             shell = null;
             Ui.Clear(content);
             hud.SetVisible(false);
-            SetBackground("BG_TITLE");
+            SetBackground(Art.Sprite("BG_TITLE") != null ? "BG_TITLE" : "BG_ROOF");   // the roof stands in until the title has its own picture
             Sound.Music("MUS_TITLE");
             Sound.Ambience(null);
             Sound.Voice(null);
@@ -253,7 +249,7 @@ namespace SevenDawns
             if (next == null || ChapterGate.Check(profile, next, Clock.Now)) return wait;
 
             var readyAt = ChapterGate.Begin(profile, next, Clock.Now);
-            Services.Notifications.Schedule("chapter_ready", "Seven Dawns", Loc.T("Chapter {0} is ready.", next.number), readyAt);
+            Services.Notifications.Schedule("chapter_ready", "Last Haven", Loc.T("Chapter {0} is ready.", next.number), readyAt);
 
             void Opened(string how)
             {
@@ -487,10 +483,9 @@ namespace SevenDawns
             if (id == backgroundId) return;
             backgroundId = id;
 
-            // Real art when it exists; otherwise a flat colour and the id of the picture that is missing.
-            var hasArt = Art.Show(background, id, keepShape: false);
-            if (!hasArt) background.color = Ui.Placeholder(id, 0.45f, 0.32f);
-            backgroundLabel.text = hasArt ? "" : id;
+            Ui.Clear(background.transform);
+            Art.Show(background, id);
+            Art.Cover(background);
 
             // A new place fades up from black.
             var cover = Ui.Panel("SceneFade", background.transform, Color.black, 0f, 0f, 1f, 1f);

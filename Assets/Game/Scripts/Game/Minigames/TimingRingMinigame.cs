@@ -6,17 +6,17 @@ namespace SevenDawns
 {
     /// <summary>
     /// Timing ring: tap anywhere while the needle is inside the bright arc.
+    /// The node's view "lock" puts the dial on a padlock; otherwise it is on a breaker panel.
     /// Settings: hits, misses (slips allowed), speed and speed_step (degrees a second), arc (degrees).
     /// </summary>
     public class TimingRingMinigame : IMinigame
     {
-        const int DotCount = 72;
+        const float MarkDegrees = 30f;   // how much of the ring one BREAKER_TARGET_MARK covers
 
         MinigameShell shell;
-        Image[] dots;
         RectTransform needle;
+        RectTransform[] marks;
         TextMeshProUGUI counter, slips;
-        float radius;
 
         public TimingRing Ring { get; private set; }
 
@@ -29,32 +29,37 @@ namespace SevenDawns
             // The whole play area is the button, so the touch target is as large as it can be.
             PointerPad.Cover(shell.Area).Down = _ => Tap();
 
-            var size = shell.Area.rect.size;
-            radius = Mathf.Min(size.x, size.y) * 0.42f;
-            var centre = Ui.Rect("Ring", shell.Area, 0.5f, 0.5f, 0.5f, 0.5f);
+            counter = Ui.Heading("Counter", shell.Area, "", 90, 0.05f, 0.91f, 0.48f, 1f, Ui.Accent, TextAlignmentOptions.Left);
+            slips = Ui.Label("Slips", shell.Area, "", 40, 0.48f, 0.91f, 0.95f, 1f, null, TextAlignmentOptions.Right);
 
-            dots = new Image[DotCount];
-            for (var i = 0; i < DotCount; i++)
+            var area = shell.Area.rect.size;
+            var size = Mathf.Min(area.x, area.y * 0.82f);
+            var isLock = shell.View == "lock";
+            var panel = Art.Sized("Panel", shell.Area, isLock ? "LOCK_PANEL" : "BREAKER_PANEL", 0.5f, 0.49f, Vector2.one * size).transform;
+
+            // Dial, marks and needle share one canvas with the hub in its middle, so turning them is enough.
+            var dial = Art.Sized("Dial", panel, "BREAKER_DIAL", 0.5f, isLock ? 0.385f : 0.465f, Vector2.one * size * 0.54f).transform;
+            marks = new RectTransform[3];
+            for (var i = 0; i < marks.Length; i++)
             {
-                dots[i] = Ui.Panel("Dot", centre, Ui.SlateLight, 0.5f, 0.5f, 0.5f, 0.5f);
-                dots[i].rectTransform.anchoredPosition = Polar(i * 360f / DotCount);
-                dots[i].rectTransform.localRotation = Quaternion.Euler(0f, 0f, -i * 360f / DotCount);
+                // The target can be wider than the mark: one in the middle, and the two ends with their
+                // inner edges cut off so no outline shows where the three overlap.
+                var mark = Art.Picture("Target", dial, "BREAKER_TARGET_MARK", 0f, 0f, 1f, 1f);
+                marks[i] = mark.rectTransform;
+                if (i == 0) continue;
+                mark.type = Image.Type.Filled;
+                mark.fillMethod = Image.FillMethod.Horizontal;
+                mark.fillOrigin = i == 1 ? 0 : 1;
+                mark.fillAmount = 0.565f;
             }
-
-            needle = Ui.Panel("Needle", centre, Color.white, 0.5f, 0.5f, 0.5f, 0.5f).rectTransform;
-            needle.sizeDelta = new Vector2(26f, 90f);
-
-            counter = Ui.Label("Counter", shell.Area, "", 150, 0.25f, 0.45f, 0.75f, 0.60f);
-            counter.fontStyle = FontStyles.Bold;
-            slips = Ui.Label("Slips", shell.Area, "", 38, 0.25f, 0.39f, 0.75f, 0.45f, Ui.Muted);
-            Ui.Label("TapHint", shell.Area, "TAP", 44, 0.3f, 0.02f, 0.7f, 0.08f, Ui.Muted);
+            needle = Art.Picture("Needle", dial, "BREAKER_NEEDLE", 0f, 0f, 1f, 1f).rectTransform;
+            Ui.Label("TapHint", shell.Area, "TAP", 44, 0.3f, 0f, 0.7f, 0.06f, Ui.Muted);
             Redraw();
         }
 
         public void Tick(float seconds)
         {
             Ring.Advance(seconds);
-            needle.anchoredPosition = Polar(Ring.Angle);
             needle.localRotation = Quaternion.Euler(0f, 0f, -Ring.Angle);
         }
 
@@ -79,21 +84,12 @@ namespace SevenDawns
             else if (Ring.Lost) shell.Finish(new MinigameResult(false, 0));
         }
 
-        // 0 degrees is the top of the ring, and angles grow clockwise.
-        Vector2 Polar(float degrees)
-        {
-            var radians = degrees * Mathf.Deg2Rad;
-            return new Vector2(Mathf.Sin(radians), Mathf.Cos(radians)) * radius;
-        }
-
         void Redraw()
         {
-            for (var i = 0; i < DotCount; i++)
-            {
-                var inTarget = Mathf.Abs(Mathf.DeltaAngle(i * 360f / DotCount, Ring.Target)) <= Ring.Arc / 2f;
-                dots[i].color = inTarget ? Ui.Accent : Ui.SlateLight;
-                dots[i].rectTransform.sizeDelta = inTarget ? new Vector2(34f, 60f) : new Vector2(14f, 14f);
-            }
+            // 0 degrees is the top of the ring, and angles grow clockwise.
+            var spread = Mathf.Max(0f, (Ring.Arc - MarkDegrees) / 2f);
+            for (var i = 0; i < marks.Length; i++)
+                marks[i].localRotation = Quaternion.Euler(0f, 0f, -Ring.Target + (i == 0 ? 0f : i == 1 ? spread : -spread));
             counter.text = Ring.Hits + " / " + Ring.HitsNeeded;
             slips.text = "Slips left: " + Mathf.Max(0, Ring.MissesAllowed - Ring.Misses);
         }

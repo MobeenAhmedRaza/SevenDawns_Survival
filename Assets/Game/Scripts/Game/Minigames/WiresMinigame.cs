@@ -13,14 +13,15 @@ namespace SevenDawns
     public class WiresMinigame : IMinigame
     {
         // A letter as well as a colour, so the pairs can be told apart without colour.
-        static readonly (string letter, Color colour)[] Kinds =
+        static readonly (string letter, string wire, Color colour)[] Kinds =
         {
-            ("A", new Color32(0xD9, 0x3B, 0x3B, 0xFF)), ("B", new Color32(0x2F, 0x7F, 0xE0, 0xFF)),
-            ("C", new Color32(0xE0, 0xB4, 0x12, 0xFF)), ("D", new Color32(0x2F, 0x9E, 0x6B, 0xFF)),
-            ("E", new Color32(0x9B, 0x59, 0xD0, 0xFF)), ("F", new Color32(0xE0, 0x7B, 0x2B, 0xFF)),
+            ("A", "RADIO_WIRE_RED", new Color32(0xD9, 0x3B, 0x3B, 0xFF)), ("B", "RADIO_WIRE_BLUE", new Color32(0x2F, 0x7F, 0xE0, 0xFF)),
+            ("C", "RADIO_WIRE_YELLOW", new Color32(0xE0, 0xB4, 0x12, 0xFF)), ("D", "RADIO_WIRE_GREEN", new Color32(0x2F, 0x9E, 0x6B, 0xFF)),
+            ("E", "RADIO_WIRE_PURPLE", new Color32(0x9B, 0x59, 0xD0, 0xFF)), ("F", "RADIO_WIRE_ORANGE", new Color32(0xE0, 0x7B, 0x2B, 0xFF)),
         };
 
         MinigameShell shell;
+        RectTransform board;
         RectTransform[] left, right;
         int[] rightKind;       // which wire each right-hand terminal belongs to
         bool[] joined;
@@ -38,7 +39,6 @@ namespace SevenDawns
         public void Init(MinigameShell shell)
         {
             this.shell = shell;
-            area = shell.Area.rect.size;
             Wires = Mathf.Clamp(shell.Setting("wires", 4), 2, Kinds.Length);
             missesAllowed = Mathf.Max(0, shell.Setting("misses", 2));
 
@@ -54,16 +54,21 @@ namespace SevenDawns
 
             status = Ui.Label("Status", shell.Area, "", 42, 0f, 0.92f, 1f, 1f, Ui.Accent);
             status.fontStyle = FontStyles.Bold;
+
+            // The terminals sit on the open back of the radio, under its dial.
+            var size = Mathf.Min(shell.Area.rect.width, shell.Area.rect.height * 0.9f);
+            board = Art.Sized("Radio", shell.Area, "RADIO_OPEN_RADIO_PANEL", 0.5f, 0.45f, Vector2.one * size).rectTransform;
+            area = board.sizeDelta;
             left = new RectTransform[Wires];
             right = new RectTransform[Wires];
             joined = new bool[Wires];
             for (var i = 0; i < Wires; i++)
             {
-                left[i] = Terminal("Left_" + i, i, 0.02f, i);
-                right[i] = Terminal("Right_" + i, rightKind[i], 0.74f, i);
+                left[i] = Terminal("Left_" + i, i, 0.12f, i);
+                right[i] = Terminal("Right_" + i, rightKind[i], 0.66f, i);
             }
 
-            var pad = PointerPad.Cover(shell.Area);
+            var pad = PointerPad.Cover(board);
             pad.Down = point => Press(point);
             pad.Up = point => Release(point);
             Redraw();
@@ -71,10 +76,14 @@ namespace SevenDawns
 
         RectTransform Terminal(string name, int kind, float x, int row)
         {
-            var height = 0.88f / Wires;
-            var panel = Ui.Panel(name, shell.Area, Kinds[kind].colour, x, row * height + 0.02f, x + 0.24f, (row + 1) * height - 0.02f);
-            Ui.Label("Letter", panel.transform, Kinds[kind].letter, 80, 0.1f, 0.1f, 0.9f, 0.9f).fontStyle = FontStyles.Bold;
-            return panel.rectTransform;
+            const float bottom = 0.10f, height = 0.61f;
+            var terminal = Ui.Rect(name, board, x, bottom + height * row / Wires, x + 0.22f, bottom + height * (row + 1) / Wires);
+            var size = Mathf.Min(0.22f, height / Wires * 0.94f) * area.x;
+            var socket = Art.Sized("Socket", terminal, "RADIO_SOCKET", 0.5f, 0.5f, Vector2.one * size).transform;
+            var plug = Art.Picture("Plug", socket, "UI Blue/button_round_flat", 0.24f, 0.24f, 0.76f, 0.76f);
+            plug.color = Kinds[kind].colour;
+            Ui.Heading("Letter", plug.transform, Kinds[kind].letter, 60, 0.15f, 0.12f, 0.85f, 0.88f);
+            return terminal;
         }
 
         public void Tick(float seconds) { }
@@ -107,7 +116,7 @@ namespace SevenDawns
         void Select(int leftIndex)
         {
             selected = leftIndex;
-            for (var i = 0; i < Wires; i++) left[i].localScale = Vector3.one * (i == selected ? 1.1f : 1f);
+            for (var i = 0; i < Wires; i++) left[i].localScale = Vector3.one * (i == selected ? 1.15f : 1f);
         }
 
         /// <summary>Tries to join a left-hand terminal to a right-hand one.</summary>
@@ -129,22 +138,21 @@ namespace SevenDawns
             joined[leftIndex] = true;
             Joined++;
             Feedback.Hit();
-            Wire(Centre(left[leftIndex], 1f), Centre(right[rightIndex], 0f), Kinds[leftIndex].colour);
+            Wire(Centre(left[leftIndex]), Centre(right[rightIndex]), Kinds[leftIndex].wire);
             Redraw();
             if (Joined == Wires) shell.Finish(new MinigameResult(true, 1));
         }
 
-        Vector2 Centre(RectTransform terminal, float side) => new Vector2(
-            Mathf.Lerp(terminal.anchorMin.x, terminal.anchorMax.x, side) * area.x,
-            (terminal.anchorMin.y + terminal.anchorMax.y) / 2f * area.y);
+        Vector2 Centre(RectTransform terminal) => Vector2.Scale((terminal.anchorMin + terminal.anchorMax) / 2f, area);
 
-        // A wire is a thin bar turned to run from one point to the other.
-        void Wire(Vector2 from, Vector2 to, Color colour)
+        // A wire is a strip across the middle of its canvas, 26 pixels high out of 512, turned to run from one point to the other.
+        void Wire(Vector2 from, Vector2 to, string id)
         {
-            var bar = Ui.Panel("Wire", shell.Area, colour, 0f, 0f, 0f, 0f).rectTransform;
-            bar.sizeDelta = new Vector2((to - from).magnitude, 18f);
-            bar.anchoredPosition = (from + to) / 2f;
-            bar.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(to.y - from.y, to.x - from.x) * Mathf.Rad2Deg);
+            const float thickness = 30f;
+            var wire = Art.Sized("Wire", board, id, 0f, 0f, new Vector2((to - from).magnitude, thickness * 512f / 26f));
+            wire.preserveAspect = false;
+            wire.rectTransform.anchoredPosition = (from + to) / 2f;
+            wire.rectTransform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(to.y - from.y, to.x - from.x) * Mathf.Rad2Deg);
         }
 
         void Redraw() =>

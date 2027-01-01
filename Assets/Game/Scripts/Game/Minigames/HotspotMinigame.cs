@@ -21,7 +21,7 @@ namespace SevenDawns
         const float GlintSeconds = 0.35f;
 
         MinigameShell shell;
-        Image[] panels;
+        Image[] panels, pictures, glints;
         TextMeshProUGUI[] labels;
         bool[] target, searched;
         float[] glint, nextGlint;
@@ -46,6 +46,8 @@ namespace SevenDawns
             SearchesLeft = Mathf.Max(Targets, shell.Setting("searches", Targets + 2));
 
             panels = new Image[count];
+            pictures = new Image[count];
+            glints = new Image[count];
             labels = new TextMeshProUGUI[count];
             target = new bool[count];
             searched = new bool[count];
@@ -66,10 +68,15 @@ namespace SevenDawns
             for (var i = 0; i < count; i++)
             {
                 int index = i, x = i % cols, y = i / cols;
-                var button = Ui.Button("Spot_" + i, shell.Area, Places[i % Places.Length], Ui.SlateLight, () => Tap(index),
-                    (x + 0.04f) / cols, 0.90f * (y + 0.05f) / rows, (x + 0.96f) / cols, 0.90f * (y + 0.95f) / rows, 40f);
+                var place = Places[i % Places.Length];
+                var button = Ui.Button("Spot_" + i, shell.Area, place, Ui.Slate, () => Tap(index),
+                    (x + 0.03f) / cols, 0.90f * (y + 0.03f) / rows, (x + 0.97f) / cols, 0.90f * (y + 0.97f) / rows, 32f);
                 panels[i] = button.GetComponent<Image>();
                 labels[i] = button.GetComponentInChildren<TextMeshProUGUI>();
+                Ui.Place(labels[i].rectTransform, 0.04f, 0.07f, 0.96f, 0.25f);
+                pictures[i] = Art.Picture("Picture", button.transform, "SEARCH_" + place.ToUpperInvariant().Replace(' ', '_'), 0.1f, 0.25f, 0.9f, 0.95f);
+                glints[i] = Art.Picture("Glint", button.transform, "SEARCH_GLINT", 0.55f, 0.5f, 1f, 1f);
+                glints[i].color = Color.clear;
             }
             Redraw();
         }
@@ -82,7 +89,7 @@ namespace SevenDawns
                 if (glint[i] > 0f)
                 {
                     glint[i] -= seconds;
-                    panels[i].color = Color.Lerp(Ui.SlateLight, Color.white, Mathf.Clamp01(glint[i] / GlintSeconds) * 0.55f);
+                    glints[i].color = new Color(1f, 1f, 1f, Mathf.Sin(Mathf.Clamp01(glint[i] / GlintSeconds) * Mathf.PI));
                 }
                 else if ((nextGlint[i] -= seconds) <= 0f)
                 {
@@ -101,6 +108,7 @@ namespace SevenDawns
             if (shell.IsOver || searched[index]) return;
             searched[index] = true;
             SearchesLeft--;
+            glints[index].color = Color.clear;
 
             if (target[index])
             {
@@ -108,12 +116,14 @@ namespace SevenDawns
                 Feedback.Hit();
                 panels[index].color = Ui.Good;
                 labels[index].text = "FOUND";
+                Fx.Pop(Art.Picture("Tick", panels[index].transform, "SEARCH_FOUND_TICK", 0.5f, 0.45f, 1f, 1f).transform);
             }
             else
             {
                 Feedback.Miss();
                 panels[index].color = Ui.Disabled;
                 labels[index].text = "Empty";
+                pictures[index].color = new Color(1f, 1f, 1f, 0.3f);
             }
             Redraw();
             if (Found == Targets || SearchesLeft == 0) shell.Finish(Result());

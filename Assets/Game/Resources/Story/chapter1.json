@@ -14,6 +14,7 @@
     {
       "id": "c1_card",
       "type": "card",
+      "background": "BG_DEPOT",
       "text": "Day 1",
       "effects": ["music MUS_DREAD", "ambience AMB_DEPOT"],
       "next": "c1_dark"
@@ -22,7 +23,7 @@
       "id": "c1_dark",
       "type": "beat",
       "background": "BG_DEPOT",
-      "characters": ["CHR_ELIAS"],
+      "characters": ["CHR_ELIAS scared"],
       "text": "The depot goes **dark**. A thousand people start to !!panic!!.",
       "fx": ["flicker"],
       "next": "c1_fix"
@@ -33,7 +34,7 @@
       "minigame": "timing_ring",
       "title": "Reset the breakers",
       "background": "BG_DEPOT",
-      "text": "Tap when the needle is on the **yellow**.",
+      "text": "Tap when the needle is on the **green**.",
       "settings": [
         "time $ring_time",
         "hits $ring_hits",
@@ -51,7 +52,7 @@
       "id": "c1_fix_ok",
       "type": "beat",
       "background": "BG_DEPOT",
-      "characters": ["CHR_ELIAS"],
+      "characters": ["CHR_ELIAS relieved"],
       "text": "You find the fault. At 9:40 the **lights come back**.",
       "fx": ["flash"],
       "next": "c1_maya"
@@ -68,7 +69,7 @@
       "id": "c1_maya",
       "type": "beat",
       "background": "BG_DEPOT",
-      "characters": ["CHR_MAYA"],
+      "characters": ["CHR_MAYA wave"],
       "text": "**Maya** waves from the bus window. You were meant to be on the **next one**.",
       "next": "c1_nobus"
     },
@@ -76,7 +77,7 @@
       "id": "c1_nobus",
       "type": "beat",
       "background": "BG_DEPOT",
-      "characters": ["CHR_ELIAS"],
+      "characters": ["CHR_ELIAS sad"],
       "text": "There is no next one.",
       "next": "c1_phone"
     },
@@ -96,7 +97,7 @@
       "id": "c1_run",
       "type": "beat",
       "background": "BG_STREET",
-      "characters": ["CHR_ELIAS", "CHR_DEAD"],
+      "characters": ["CHR_ELIAS run", "CHR_DEAD"],
       "text": "You grab what you can and run for **Kestrel House**.",
       "effects": ["time 11", "music MUS_CHASE", "ambience AMB_STREET"],
       "next": "c1_grab"
@@ -127,7 +128,7 @@
       "id": "c1_shelter",
       "type": "beat",
       "background": "BG_SHELTER",
-      "characters": ["CHR_ELIAS"],
+      "characters": ["CHR_ELIAS box"],
       "text": "A steel door under the stairs. The old civil-defence **shelter**. It smells of dust and paint.",
       "effects": ["time 13", "music MUS_SHELTER", "ambience AMB_SHELTER"],
       "next": "c1_scratch"
@@ -135,13 +136,14 @@
     {
       "id": "c1_scratch",
       "type": "choice",
-      "background": "BG_DOOR",
+      "background": "BG_DOOR_EMPTY",
       "text": "Something !!scratches!! at the back door.",
       "timer": 8,
       "defaultOption": "shut",
       "options": [
         {
           "id": "open",
+          "icon": "Game Icons/unlocked",
           "title": "Open it",
           "subtitle": "It sounds small. It sounds alive.",
           "effects": ["flag has_biscuit", "join biscuit", "noise +1"],
@@ -149,6 +151,7 @@
         },
         {
           "id": "shut",
+          "icon": "Game Icons/locked",
           "title": "Keep it shut",
           "subtitle": "Nothing good is out there.",
           "effects": ["hope -1"],
@@ -160,14 +163,14 @@
       "id": "c1_dog_in",
       "type": "beat",
       "background": "BG_SHELTER",
-      "characters": ["CHR_ELIAS", "CHR_BISCUIT"],
+      "characters": ["CHR_ELIAS relieved", "CHR_BISCUIT"],
       "text": "A thin brown dog slips in and sits on your foot. The tag says **Biscuit**.",
       "next": "c1_door"
     },
     {
       "id": "c1_dog_out",
       "type": "beat",
-      "background": "BG_DOOR",
+      "background": "BG_DOOR_EMPTY",
       "characters": ["CHR_ELIAS"],
       "text": "The scratching stops. You tell yourself it was the wind.",
       "next": "c1_door"
@@ -175,7 +178,7 @@
     {
       "id": "c1_door",
       "type": "beat",
-      "background": "BG_DOOR",
+      "background": "BG_DOOR_EMPTY",
       "characters": ["CHR_ELIAS"],
       "text": "The door won't hold by itself.",
       "effects": ["time 15"],
@@ -186,7 +189,7 @@
       "type": "minigame",
       "minigame": "drag_drop",
       "title": "Barricade",
-      "background": "BG_DOOR",
+      "background": "BG_DOOR_EMPTY",
       "text": "Drag the furniture to the **door**.",
       "settings": ["time $drag_time", "items $drag_items"],
       "options": [
@@ -198,7 +201,7 @@
       "id": "c1_barricade_ok",
       "type": "beat",
       "background": "BG_DOOR",
-      "characters": ["CHR_ELIAS"],
+      "characters": ["CHR_ELIAS relieved"],
       "text": "Shelves, a workbench, a dead fridge. The door **holds**.",
       "next": "c1_store"
     },
@@ -206,7 +209,7 @@
       "id": "c1_barricade_bad",
       "type": "beat",
       "background": "BG_DOOR",
-      "characters": ["CHR_ELIAS"],
+      "characters": ["CHR_ELIAS scared"],
       "text": "A shelf slips and !!crashes!! down the steps. Something outside heard that.",
       "fx": ["shake"],
       "sfx": "SFX_ALARM",
@@ -277,7 +280,7 @@
       "id": "c1_cliff",
       "type": "beat",
       "background": "BG_SHELTER_DARK",
-      "characters": ["CHR_ELIAS"],
+      "characters": ["CHR_ELIAS scared"],
       "text": "!!Footsteps!! cross the floor above you. The building is supposed to be **empty**.",
       "fx": ["flicker"],
       "effects": ["music MUS_DREAD"],

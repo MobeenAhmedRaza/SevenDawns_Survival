@@ -29,6 +29,10 @@ namespace SevenDawns.EditorTools
             errors.AddRange(StoryValidator.Validate(EventTable.Load()));
             errors.AddRange(StoryValidator.Validate(EndingTable.Load()));
             errors.AddRange(Shop.Validate(ShopCatalog.Load()));
+            var art = ArtLibrary.Load();
+            foreach (var id in Chapters)
+                foreach (var picture in ArtLibrary.UsedBy(Chapter.Load(id)))
+                    if (art == null || art.Find(picture) == null) errors.Add(id + ": no picture named " + picture + " in Assets/Art.");
             return errors.Count == 0 ? "Story data: no errors." : "Story data: " + errors.Count + " error(s)\n" + string.Join("\n", errors);
         }
 
@@ -85,7 +89,7 @@ namespace SevenDawns.EditorTools
             var patterns = new[]
             {
                 new Regex("Loc\\.T\\(\"((?:[^\"\\\\]|\\\\.)*)\""),
-                new Regex("Ui\\.(?:Label|Button)\\(\"[^\"]*\",\\s*[^,]+,\\s*\"((?:[^\"\\\\]|\\\\.)*)\""),
+                new Regex("Ui\\.(?:Label|Heading|Button)\\(\"[^\"]*\",\\s*[^,]+,\\s*\"((?:[^\"\\\\]|\\\\.)*)\""),
                 new Regex("\\?\\s*\"((?:[^\"\\\\]|\\\\.)*)\"\\s*:\\s*\"(?:[^\"\\\\]|\\\\.)*\""),
                 new Regex("\\?\\s*\"(?:[^\"\\\\]|\\\\.)*\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\""),
                 new Regex("(?:Flash|Toast)\\(\"((?:[^\"\\\\]|\\\\.)*)\""),
