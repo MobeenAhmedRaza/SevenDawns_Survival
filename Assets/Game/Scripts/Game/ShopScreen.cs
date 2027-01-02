@@ -24,7 +24,16 @@ namespace SevenDawns
 
         public bool IsOpen { get; private set; }
 
+        string message = "";
+        bool adShown;
+
         public void Open() => Build("");
+
+        /// <summary>An ad has loaded or run out while the shop is open: show its button as it now is.</summary>
+        public void Tick()
+        {
+            if (IsOpen && Services.Ads.RewardedReady != adShown) Build(message);
+        }
 
         public void Close()
         {
@@ -35,6 +44,7 @@ namespace SevenDawns
         void Build(string message)
         {
             IsOpen = true;
+            this.message = message;
             Ui.Clear(root);
             var profile = ProfileStore.Current;
             var state = run();
@@ -81,9 +91,9 @@ namespace SevenDawns
             }
 
             Ui.Label("MoreHeader", panel, "MORE TOKENS", 32, 0.05f, 0.405f, 0.95f, 0.435f, Ui.Muted);
-            var adReady = Services.Ads.RewardedReady;
+            var adReady = adShown = Services.Ads.RewardedReady;
             var reward = Balance.Get("tokens_ad");
-            Ui.Button("WatchAdButton", panel, adReady ? Loc.T("WATCH AN AD     +{0}", reward) : Loc.T("NO CONNECTION"),
+            Ui.Button("WatchAdButton", panel, adReady ? Loc.T("WATCH AN AD     +{0}", reward) : Screens.NoAdReason(),
                 adReady ? Ui.Good : Ui.Disabled, () => Services.Ads.ShowRewarded("shop_tokens", watched =>
                 {
                     if (watched)

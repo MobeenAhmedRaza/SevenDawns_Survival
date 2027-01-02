@@ -230,6 +230,34 @@ namespace SevenDawns.Tests
         }
 
         [Test]
+        public void AgeGroup_TakesTheYoungerPossibleAge()
+        {
+            Assert.AreEqual(AgeBand.Child, AgeBand.For(2014, 2027), "12 until the birthday");
+            Assert.AreEqual(AgeBand.Teen, AgeBand.For(2013, 2027));
+            Assert.AreEqual(AgeBand.Teen, AgeBand.For(2009, 2027), "17 until the birthday");
+            Assert.AreEqual(AgeBand.Adult, AgeBand.For(2008, 2027));
+            Assert.AreEqual(AgeBand.Child, AgeBand.For(2027, 2027));
+        }
+
+        [Test]
+        public void AgeGroup_RefusesImpossibleYears()
+        {
+            foreach (var year in new[] { 0, 95, 1900, 2028, 9999 })
+                Assert.AreEqual(AgeBand.Unknown, AgeBand.For(year, 2027), year.ToString());
+        }
+
+        [Test]
+        public void OnlyAdults_AreAskedAboutPlayData()
+        {
+            profile.SetAge(AgeBand.Adult);
+            Assert.AreEqual(Consent.Unknown, profile.consent, "An adult is still to be asked.");
+            profile.consent = Consent.Accepted;
+            profile.SetAge(AgeBand.Teen);
+            Assert.AreEqual(Consent.Declined, profile.consent, "An earlier yes does not count for a younger player.");
+            Assert.AreEqual(AgeBand.Teen, ProfileStore.FromJson(ProfileStore.ToJson(profile)).ageBand);
+        }
+
+        [Test]
         public void MinigameFails_AreCountedForTheSkipOffer()
         {
             profile.minigameFails.AddRange(new[] { "c1_fix", "c1_grab", "c1_fix", "c1_fix" });

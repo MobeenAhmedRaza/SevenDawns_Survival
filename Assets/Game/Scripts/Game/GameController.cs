@@ -18,7 +18,8 @@ namespace SevenDawns
 
         RectTransform safe, content, overlay, serviceLayer, timerFill;
         ShopScreen shop;
-        StubAds ads;
+        IAdService ads;
+        Splash splash;
         string retriedNode;     // the minigame node whose one retry has been used
         int earned;             // tokens the node on screen has just paid
         MinigameShell shell;
@@ -30,6 +31,7 @@ namespace SevenDawns
         Dictionary<string, Portion> plan;
         float timeLeft;
         Rect safeArea;
+        Transform canvas;
 
         public StoryRunner Runner { get; private set; }
 
@@ -51,8 +53,12 @@ namespace SevenDawns
             }
 
             BuildCanvas();
-            // Stand-ins until the ad, store and analytics accounts exist. Each is replaced in this one place.
+#if UNITY_ANDROID || UNITY_IOS
+            Services.Ads = ads = new AdMobAds(serviceLayer);
+#else
             Services.Ads = ads = new StubAds(serviceLayer);
+#endif
+            // Stand-ins until the store and analytics accounts exist. Each is replaced in this one place.
             Services.Store = new StubStore(serviceLayer);
             Services.Analytics = new MemoryAnalytics();
             Services.Notifications = new MemoryNotifications();
@@ -65,7 +71,8 @@ namespace SevenDawns
                 Write(SaveSystem.SaveCheckpoint);
                 Services.Track("chapter_start", ("chapter", Runner.Chapter.id), ("day", Runner.State.day));
             };
-            ShowTitle();
+            hud.SetVisible(false);
+            splash = new Splash(canvas, ShowTitle);
         }
 
         void Update()
@@ -73,6 +80,12 @@ namespace SevenDawns
             ApplySafeArea();
             Sound.Tick(Time.unscaledDeltaTime);
             ads.Tick(Time.unscaledDeltaTime);
+            if (splash != null)
+            {
+                if (!splash.Tick(Time.unscaledDeltaTime)) splash = null;
+                else if (splash.Covering) return;   // there is no game behind it yet
+            }
+            shop.Tick();
             if (Paused) return;   // the game waits while an overlay is up
             Fx.Tick(Time.deltaTime);
             hud.Tick(Time.deltaTime);
@@ -113,7 +126,7 @@ namespace SevenDawns
             if (FindAnyObjectByType<EventSystem>() == null)
                 new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
 
-            var canvas = canvasObject.transform;
+            canvas = canvasObject.transform;
             Ui.Panel("Backdrop", canvas, Ui.Navy, 0f, 0f, 1f, 1f);
             // The scene fills the whole screen, behind a notch too; the interface keeps to the safe area.
             background = Ui.Panel("Background", canvas, Ui.Navy, 0f, 0f, 1f, 1f);
@@ -130,6 +143,7 @@ namespace SevenDawns
             menu = new Menu(Ui.Rect("MenuOverlay", safe, 0f, 0f, 1f, 1f), () => Runner.Current != null && hud.Visible, OnSettingsChanged, ShowTitle);
             menu.Extras.Add(("GalleryMenuButton", "ENDINGS", ShowGallery));
             menu.Extras.Add(("ShopMenuButton", "SHOP", () => shop.Open()));
+            menu.Extras.Add(("ShareMenuButton", "SHARE", ShareGame));
             // Ads and the purchase sheet go over everything else.
             serviceLayer = Ui.Rect("ServiceLayer", safe, 0f, 0f, 1f, 1f);
 
@@ -162,18 +176,40 @@ namespace SevenDawns
             Sound.Music("MUS_TITLE");
             Sound.Ambience(null);
             Sound.Voice(null);
-            Screens.Title(content, SaveSystem.Load() != null, ProfileStore.Current.tokens, NewGame, ContinueGame,
-                () => menu.Open(), () => shop.Open());
+            ShowTitleContent();
+            AskFirst();
+        }
 
-            // Asked once, before the first game.
-            if (ProfileStore.Current.consent == Consent.Unknown)
+        /// <summary>The questions of a first launch, one after the other: age, then privacy. Ads wait for both answers.</summary>
+        void AskFirst()
+        {
+            var profile = ProfileStore.Current;
+            if (profile.ageBand == AgeBand.Unknown)
+                Screens.Age(overlay, band =>
+                {
+                    profile.SetAge(band);
+                    ProfileStore.Save();
+                    Ui.Clear(overlay);
+                    AskFirst();
+                });
+            else if (profile.consent == Consent.Unknown)
                 Screens.Consent(overlay, allowed =>
                 {
-                    ProfileStore.Current.consent = allowed ? Consent.Accepted : Consent.Declined;
+                    profile.consent = allowed ? Consent.Accepted : Consent.Declined;
                     ProfileStore.Save();
                     Ui.Clear(overlay);
                     Services.Track("consent", ("allowed", allowed));
+                    AskFirst();
                 });
+            else BeginAds();
+        }
+
+        static void BeginAds() =>
+            Services.Ads.Begin(ProfileStore.Current.ageBand, ProfileStore.Current.consent == Consent.Accepted);
+
+        static void ShareGame()
+        {
+            if (!Share.Game()) Debug.Log("No share sheet here. Copied instead: " + GUIUtility.systemCopyBuffer);
         }
 
         void NewGame(string playerName)
@@ -186,6 +222,7 @@ namespace SevenDawns
         void OnSettingsChanged()
         {
             Ui.UseTextSize(ProfileStore.Current.textSize);
+            BeginAds();
             if (Runner.Current != null && hud.Visible) Redraw();
             else ShowTitleKeepingMenu();
         }
@@ -193,9 +230,12 @@ namespace SevenDawns
         void ShowTitleKeepingMenu()
         {
             Ui.Clear(content);
-            Screens.Title(content, SaveSystem.Load() != null, ProfileStore.Current.tokens, NewGame, ContinueGame,
-                () => menu.Open(), () => shop.Open());
+            ShowTitleContent();
         }
+
+        void ShowTitleContent() =>
+            Screens.Title(content, SaveSystem.Load() != null, ProfileStore.Current.tokens, NewGame, ContinueGame,
+                () => menu.Open(), () => shop.Open(), ShareGame);
 
         /// <summary>Something was bought: save the run, and show the new numbers.</summary>
         void OnShopChanged()
@@ -260,7 +300,7 @@ namespace SevenDawns
             }
 
             wait.secondsLeft = () => ChapterGate.SecondsLeft(profile, next, Clock.Now);
-            wait.adReady = Services.Ads.RewardedReady;
+            wait.adReady = () => Services.Ads.RewardedReady;
             wait.tokenCost = Balance.Get("gate_tokens");
             wait.tokens = profile.tokens;
             wait.onReady = () => Opened("wait");

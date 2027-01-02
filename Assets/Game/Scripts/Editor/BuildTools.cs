@@ -58,7 +58,12 @@ namespace SevenDawns.EditorTools
         public static void BuildAndroidDevelopment() => BuildAndroid(BuildOptions.Development);
 
         [MenuItem("Seven Dawns/Build Android APK (release)")]
-        public static void BuildAndroidRelease() => BuildAndroid(BuildOptions.None);
+        public static void BuildAndroidRelease()
+        {
+            Debug.LogWarning("This build shows Google's test ads, which earn nothing. Put the Android ad unit ids in AdMobAds.cs " +
+                "and the Android app id in Assets/GoogleMobileAds/Resources/GoogleMobileAdsSettings, then remove this warning.");
+            BuildAndroid(BuildOptions.None);
+        }
 
         public static void BuildAndroid(BuildOptions options)
         {

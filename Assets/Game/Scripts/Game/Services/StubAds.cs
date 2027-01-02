@@ -5,7 +5,7 @@ using UnityEngine;
 namespace SevenDawns
 {
     /// <summary>
-    /// Stands in for an ad SDK until an ad account is connected: a full-screen card with a short countdown.
+    /// Stands in for real ads where AdMob does not run, such as a PC build: a full-screen card with a short countdown.
     /// It behaves like the real thing where the game can tell: nothing is ready offline, a rewarded ad
     /// can be closed early for no reward, and the game is paused underneath.
     /// </summary>
@@ -23,6 +23,12 @@ namespace SevenDawns
         public bool Showing => layer.childCount > 0;
 
         public bool RewardedReady => Services.Online();
+
+        public void Begin(int ageBand, bool personal) { }
+
+        public bool HasPrivacyChoices => false;
+
+        public void ShowPrivacyChoices() { }
 
         public void ShowRewarded(string placement, Action<bool> done)
         {
@@ -58,7 +64,7 @@ namespace SevenDawns
             var panel = Ui.Panel("AdPanel", layer, Color.black, 0f, 0f, 1f, 1f, blocksTaps: true).rectTransform;
             Ui.Label("AdKind", panel, kind, 60, 0.05f, 0.70f, 0.95f, 0.78f, Ui.Muted);
             Ui.Label("AdTitle", panel, "AD PLACEHOLDER", 96, 0.05f, 0.56f, 0.95f, 0.68f, Ui.Accent).fontStyle = FontStyles.Bold;
-            Ui.Label("AdNote", panel, "A real ad plays here once an ad account is connected.", 40, 0.1f, 0.44f, 0.9f, 0.54f);
+            Ui.Label("AdNote", panel, "On a phone a real ad plays here.", 40, 0.1f, 0.44f, 0.9f, 0.54f);
             Ui.Label("AdPlacement", panel, placement, 30, 0.1f, 0.40f, 0.9f, 0.44f, Ui.Muted);
             counter = Ui.Label("AdCounter", panel, "", 54, 0.1f, 0.26f, 0.9f, 0.34f);
             left = Seconds;

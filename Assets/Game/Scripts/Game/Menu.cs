@@ -56,18 +56,20 @@ namespace SevenDawns
             Toggle(panel, "Easy", "joystick", "EASY MINIGAMES", profile.easyMinigames, ref top, () => profile.easyMinigames = !profile.easyMinigames);
             // For players who are bothered by a shaking or flashing screen.
             Toggle(panel, "Effects", "contrast", "SCREEN EFFECTS", !profile.calmScreen, ref top, () => profile.calmScreen = !profile.calmScreen);
-            // The answer to the privacy question on first launch, changeable at any time.
-            Toggle(panel, "Consent", "information", "SHARE PLAY DATA", profile.consent == Consent.Accepted, ref top,
+            // The answer to the privacy question on first launch, changeable at any time. Younger players are not asked.
+            if (profile.ageBand == AgeBand.Adult) Toggle(panel, "Consent", "information", "SHARE PLAY DATA", profile.consent == Consent.Accepted, ref top,
                 () => profile.consent = profile.consent == Consent.Accepted ? Consent.Declined : Consent.Accepted);
 
             // Two to a line.
             top -= 0.01f;
-            for (var i = 0; i < Extras.Count; i++)
+            var extras = new List<(string name, string label, Action action)>(Extras);
+            if (Services.Ads.HasPrivacyChoices) extras.Add(("AdPrivacyButton", "AD PRIVACY", Services.Ads.ShowPrivacyChoices));
+            for (var i = 0; i < extras.Count; i++)
             {
-                var action = Extras[i].action;
+                var action = extras[i].action;
                 var left = i % 2 == 0;
-                var wide = left && i == Extras.Count - 1;
-                Ui.Button(Extras[i].name, panel, Extras[i].label, Ui.SlateLight, () =>
+                var wide = left && i == extras.Count - 1;
+                Ui.Button(extras[i].name, panel, extras[i].label, Ui.SlateLight, () =>
                 {
                     Close();
                     action();
@@ -75,13 +77,13 @@ namespace SevenDawns
                 if (!left || wide) top -= 0.075f;
             }
 
-            Ui.Button("ResumeButton", panel, inGame() ? "RESUME" : "CLOSE", Ui.Accent, Close, 0.15f, 0.12f, 0.85f, 0.20f);
+            Ui.Button("ResumeButton", panel, inGame() ? "RESUME" : "CLOSE", Ui.Accent, Close, 0.15f, 0.10f, 0.85f, 0.17f);
             if (inGame())
                 Ui.Button("QuitButton", panel, "BACK TO TITLE", Ui.SlateLight, () =>
                 {
                     Close();
                     onTitle();
-                }, 0.2f, 0.03f, 0.8f, 0.10f, 36f, "home");
+                }, 0.2f, 0.03f, 0.8f, 0.09f, 36f, "home");
         }
 
         void Toggle(RectTransform panel, string name, string icon, string label, bool on, ref float top, Action flip) =>

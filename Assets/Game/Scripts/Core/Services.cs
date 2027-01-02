@@ -14,6 +14,20 @@ namespace SevenDawns
 
         /// <summary>A full-screen ad between chapters. Calls back when it closes, or at once if none is shown.</summary>
         void ShowInterstitial(string placement, Action done);
+
+        /// <summary>
+        /// Called once the player's age group and privacy answer are known, and again whenever either changes.
+        /// No ad may be requested before it.
+        /// </summary>
+        void Begin(int ageBand, bool personal);
+
+        /// <summary>True where the law says the player must be able to change their ad choices at any time.</summary>
+        bool HasPrivacyChoices { get; }
+
+        void ShowPrivacyChoices();
+
+        /// <summary>Called every frame in real time, paused or not.</summary>
+        void Tick(float seconds);
     }
 
     /// <summary>Real-money purchases.</summary>
@@ -47,6 +61,10 @@ namespace SevenDawns
         public bool RewardedReady => false;
         public void ShowRewarded(string placement, Action<bool> done) => done(false);
         public void ShowInterstitial(string placement, Action done) => done();
+        public void Begin(int ageBand, bool personal) { }
+        public bool HasPrivacyChoices => false;
+        public void ShowPrivacyChoices() { }
+        public void Tick(float seconds) { }
 
         public bool Available => false;
         public string PriceOf(Product product) => product.price;
@@ -90,6 +108,23 @@ namespace SevenDawns
     public static class Consent
     {
         public const int Unknown = 0, Accepted = 1, Declined = 2;
+    }
+
+    /// <summary>The player's age group, from the year of birth asked for on first launch. The year itself is not kept.</summary>
+    public static class AgeBand
+    {
+        public const int Unknown = 0, Child = 1, Teen = 2, Adult = 3;
+
+        /// <summary>
+        /// Returns Unknown for a year nobody playing could be born in. The birthday may still be to come this
+        /// year, so the younger of the two possible ages counts.
+        /// </summary>
+        public static int For(int birthYear, int thisYear)
+        {
+            if (birthYear > thisYear || birthYear < thisYear - 120) return Unknown;
+            var age = thisYear - birthYear - 1;
+            return age < 13 ? Child : age < 18 ? Teen : Adult;
+        }
     }
 
     /// <summary>Where the game finds its outside services. Each one can be swapped for the real SDK in one place.</summary>

@@ -99,6 +99,7 @@ MonoBehaviour:
   - Game Icons/question
   - Game Icons/return
   - Game Icons/right
+  - Game Icons/share2
   - Game Icons/shoppingCart
   - Game Icons/signal3
   - Game Icons/trophy
@@ -204,6 +205,9 @@ MonoBehaviour:
   - SIGNAL_FLASH
   - SIGNAL_HELICOPTER_LIGHT
   - SIGNAL_ROOF_LAMP
+  - SPLASH_NAME
+  - SPLASH_ROBOT
+  - SPLASH_ROBOT_WINK
   - TILE_SODA
   - TILE_TORCH
   - UI Blue/button_rectangle_depth_gradient
@@ -313,6 +317,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 2406f4bd501cb96438fbb17eff06d59b, type: 3}
   - {fileID: 21300000, guid: ef6c10b742c789a47b6618803363c425, type: 3}
   - {fileID: 21300000, guid: 2eaa9e1cf219c0547bf7f27cda3dc067, type: 3}
+  - {fileID: 21300000, guid: 20d687bd533b12b489b1431ff3724801, type: 3}
   - {fileID: 21300000, guid: 7add036d553620842aa092f1113ebac5, type: 3}
   - {fileID: 21300000, guid: 09c8f6058f6040a45b1d69936ba8bd96, type: 3}
   - {fileID: 21300000, guid: 0bb8a22e442e7a44a92010b27ee08038, type: 3}
@@ -418,6 +423,9 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 11ffcb217e73ba64496e64dd77d89cca, type: 3}
   - {fileID: 21300000, guid: 048fec1434621bc478fbf0e1f7b9e2d4, type: 3}
   - {fileID: 21300000, guid: 75a38d1687b5dc645b3642f955ffe6af, type: 3}
+  - {fileID: 21300000, guid: 9c076977509da6e4eba3061b07fc0fbb, type: 3}
+  - {fileID: 21300000, guid: d694192cef1f672459cd4510af45d510, type: 3}
+  - {fileID: 21300000, guid: c5f2e3cf84bfa404da98491bdd46c68c, type: 3}
   - {fileID: 21300000, guid: 3f7471bfe9659df44914becf36a549c1, type: 3}
   - {fileID: 21300000, guid: d3d5a7763a68a074f961848bfda2f881, type: 3}
   - {fileID: 21300000, guid: 18fcea78e2ef5bd41a86ca020fd20379, type: 3}

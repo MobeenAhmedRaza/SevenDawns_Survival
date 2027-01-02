@@ -21,13 +21,13 @@ namespace SevenDawns
         public class ChapterWait
         {
             public Func<long> secondsLeft;     // null when there is no wait
-            public bool adReady;
+            public Func<bool> adReady;
             public int tokenCost, tokens;
             public Action onAd, onTokens, onReady;
         }
 
         public static void Title(RectTransform root, bool canContinue, int tokens, Action<string> onNew, Action onContinue,
-            Action onMenu, Action onShop)
+            Action onMenu, Action onShop, Action onShare)
         {
             Ui.Panel("TitleShade", root, new Color(0.04f, 0.06f, 0.11f, 0.4f), 0f, 0f, 1f, 1f);
             Art.Picture("Logo", root, "LOGO", 0.03f, 0.60f, 0.97f, 0.90f);
@@ -42,6 +42,7 @@ namespace SevenDawns
             var purse = Ui.Box("Purse", root, Ui.Slate, 0.04f, 0.925f, 0.46f, 0.97f, corners: 1.5f).rectTransform;
             Art.Picture("Coin", purse, "ICON_TOKEN", 0.03f, 0.1f, 0.2f, 0.9f);
             Ui.Heading("Tokens", purse, Loc.T("TOKENS  {0}", tokens), 34, 0.22f, 0.05f, 0.97f, 0.95f, Ui.Accent, TextAlignmentOptions.Left);
+            Ui.Button("ShareButton", root, "SHARE", Ui.SlateLight, onShare, 0.66f, 0.922f, 0.96f, 0.973f, 32f, "share2");
             Ui.Label("BuildNote", root, "Placeholder sound", 28, 0.05f, 0.05f, 0.95f, 0.09f, Ui.Muted);
         }
 
@@ -443,9 +444,23 @@ namespace SevenDawns
                 var label = Ui.Label("WaitLabel", panel, "", 42, 0.05f, 0.245f, 0.95f, 0.295f, Ui.Accent);
                 label.fontStyle = FontStyles.Bold;
                 var shown = -1L;
+
+                // Ads load in the background, so one can become ready, or run out, while the player looks at this.
+                Button adButton = null;
+                var adShown = false;
+                void DrawAdButton()
+                {
+                    if (adButton != null) UnityEngine.Object.Destroy(adButton.gameObject);
+                    adShown = wait.adReady();
+                    adButton = Ui.Button("WaitAdButton", panel, adShown ? Loc.T("WATCH AN AD") : NoAdReason(), adShown ? Ui.Good : Ui.Disabled,
+                        wait.onAd, 0.06f, 0.155f, 0.49f, 0.235f, 38f, "movie");
+                    adButton.interactable = adShown;
+                }
+
                 Fx.Run(dt =>
                 {
                     if (label == null) return false;
+                    if (wait.adReady() != adShown) DrawAdButton();
                     var left = wait.secondsLeft();
                     if (left <= 0)
                     {
@@ -456,8 +471,7 @@ namespace SevenDawns
                     return true;
                 });
 
-                Ui.Button("WaitAdButton", panel, wait.adReady ? "WATCH AN AD" : "NO CONNECTION", wait.adReady ? Ui.Good : Ui.Disabled,
-                    wait.onAd, 0.06f, 0.155f, 0.49f, 0.235f, 38f, "movie").interactable = wait.adReady;
+                DrawAdButton();
                 var canPay = wait.tokens >= wait.tokenCost;
                 Ui.Button("WaitTokensButton", panel,
                     Loc.T("USE {0} TOKENS", wait.tokenCost) + "\n<size=60%>" + Loc.T("you have {0}", wait.tokens) + "</size>",
@@ -481,6 +495,39 @@ namespace SevenDawns
             Ui.Button("ConsentAcceptButton", panel, "ALLOW", Ui.Accent, () => onAnswer(true), 0.08f, 0.08f, 0.48f, 0.26f);
             Ui.Button("ConsentDeclineButton", panel, "NO THANKS", Ui.SlateLight, () => onAnswer(false), 0.52f, 0.08f, 0.92f, 0.26f);
         }
+
+        /// <summary>
+        /// Asked on first launch. It does not say which ages are treated differently, so that nobody is led
+        /// to give a wrong year. Only the age group is passed on.
+        /// </summary>
+        public static void Age(RectTransform root, Action<int> onAnswer)
+        {
+            Ui.Panel("AgeDim", root, new Color(0f, 0f, 0f, 0.85f), 0f, 0f, 1f, 1f, blocksTaps: true);
+            // High on the screen, so the phone's keyboard does not cover it.
+            var panel = Ui.Box("AgePanel", root, Ui.Navy, 0.07f, 0.40f, 0.93f, 0.90f).rectTransform;
+            Ui.Heading("Header", panel, "YOUR AGE", 64, 0.05f, 0.84f, 0.95f, 0.95f, Ui.Accent);
+            Ui.Label("Text", panel, "This story has danger, injury and loss in it. Which year were you born?",
+                40, 0.08f, 0.62f, 0.92f, 0.82f);
+            var field = Ui.Input("YearField", panel, "Year", 4, 0.25f, 0.45f, 0.75f, 0.59f);
+            field.contentType = TMP_InputField.ContentType.IntegerNumber;
+            var note = Ui.Label("Note", panel, "It sets which ads can be shown. Only your age group is kept, not the year.",
+                32, 0.08f, 0.29f, 0.92f, 0.42f, Ui.Muted);
+            Ui.Button("AgeContinueButton", panel, "CONTINUE", Ui.Accent, () =>
+            {
+                var band = int.TryParse(field.text, out var year) ? AgeBand.For(year, DateTime.Now.Year) : AgeBand.Unknown;
+                if (band != AgeBand.Unknown)
+                {
+                    onAnswer(band);
+                    return;
+                }
+                note.text = Loc.T("Please enter the year with all four digits.");
+                note.color = Ui.Accent;
+            }, 0.2f, 0.07f, 0.8f, 0.24f);
+        }
+
+        /// <summary>Why there is no ad to watch, for a button that cannot be used.</summary>
+        public static string NoAdReason() => Services.Online() ? "NO AD RIGHT NOW" : "NO CONNECTION";
+
         /// <summary>The last screen of a run: which ending, its last lines, who made it, and how many endings are found.</summary>
         public static void Ending(RectTransform root, Ending ending, Node node, GameState state, int found, int total, int earned,
             Action onReplay, Action onGallery, Action onTitle)

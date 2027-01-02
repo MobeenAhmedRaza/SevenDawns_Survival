@@ -39,8 +39,16 @@ namespace SevenDawns
         public string gateChapter;               // the chapter being waited for
         public long gateReadyAt;                 // when its wait ends, in seconds since 1970
 
-        // Privacy: see Consent
+        // Privacy: see Consent and AgeBand
         public int consent;
+        public int ageBand;
+
+        /// <summary>Keeps the age group. Only adults are asked about play data and personal ads; for the rest both are off.</summary>
+        public void SetAge(int band)
+        {
+            ageBand = band;
+            if (band != AgeBand.Adult) consent = Consent.Declined;
+        }
 
         public int FailsAt(string nodeId) => minigameFails.FindAll(id => id == nodeId).Count;
 

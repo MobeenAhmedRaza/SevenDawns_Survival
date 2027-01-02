@@ -12,7 +12,6 @@ Rows marked "then tell the code" need a small change as well.
 |---|---|---|---|
 | `BG_TITLE` | 1080x1920, room for the logo in the top half | Title screen | The roof at dusk (`BG_ROOF`) |
 | App icon in two layers, front and back | 432x432 each, subject inside the middle 264 | Android home screen (then set in Player Settings) | `APP_ICON`, which Android shrinks into its own shape |
-| Splash picture or studio logo | about 1024 wide, transparent | While the app starts (then set in Player Settings) | Unity's own splash |
 | Store pictures: feature graphic and screenshots | 1024x500, and 1080x1920 for each screenshot | Store page | Nothing |
 
 ## Would make scenes match the words

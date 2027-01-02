@@ -18,7 +18,7 @@ namespace SevenDawns
             "Game Icons/audioOn", "Game Icons/contrast", "Game Icons/exit", "Game Icons/gear", "Game Icons/home",
             "Game Icons/information", "Game Icons/joystick", "Game Icons/larger", "Game Icons/locked", "Game Icons/movie",
             "Game Icons/musicOn", "Game Icons/pause", "Game Icons/phone", "Game Icons/question", "Game Icons/return",
-            "Game Icons/right", "Game Icons/shoppingCart", "Game Icons/signal3", "Game Icons/trophy", "Game Icons/unlocked",
+            "Game Icons/right", "Game Icons/share2", "Game Icons/shoppingCart", "Game Icons/signal3", "Game Icons/trophy", "Game Icons/unlocked",
             "Game Icons/warning", "Game Icons/wrench",
         };
 
